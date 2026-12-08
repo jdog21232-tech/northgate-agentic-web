@@ -1,0 +1,32 @@
+{
+  "brand": "Northgate Detailing Assistant",
+  "networks": [
+    {
+      "name": "northgate_detailing",
+      "front_man": "northgate_assistant",
+      "hocon": "./northgate_detailing.network.json",
+      "description": "Ask about services and prices, pick a package for your vehicle, and send a booking request.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "What does the interior deep clean include and what does it cost for an SUV?",
+        "Pick an express wash and wax for my small hatchback.",
+        "Request a booking for that on 2027-02-03 at 10:00 under the name Sam.",
+        "Can I pay a deposit or get a coupon?"
+      ]
+    }
+  ],
+  "llm_router": { "base_url": "https://api.otari.ai/api/v1", "mock": false, "byok_router": "https://api.otari.ai/api/v1" },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Local agents and page-local actions only." },
+  "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "northgate_detailing", "front_man": "northgate_assistant", "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host." },
+  "theme": { "primary": "#0b6b4f" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [ { "network": "northgate_detailing", "front_man": "northgate_assistant", "aliases": ["northgate_detailing", "northgate_assistant"], "url": "northgate_detailing" } ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": false, "direct_byok": true, "direct_mcp_requires_cors": true, "public_mcp_facade": false },
+  "actions": { "version": 1, "module": "./site-actions.js", "bridge": "./bridge/action-bridge.html", "agentTools": ["get_site_state", "set_selection", "request_booking"] }
+}

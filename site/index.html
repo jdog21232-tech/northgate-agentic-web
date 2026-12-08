@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northgate Mobile Detailing (demo agentic website)</title>
+<meta name="description" content="Demo small-business site that runs its own AI assistant in your browser, on your own AI key. Built for the Open Agentic Web Challenge.">
+<link rel="stylesheet" href="styles.css">
+<link rel="agent-manifest" href="agent-manifest.json">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="#top" id="top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2c4 6 8 9.5 8 14a8 8 0 0 1-16 0c0-4.500 4-8 8-14z" fill="currentColor"/><path d="M10 17a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Northgate</a>
+<nav aria-label="Sections"><a href="#services">Services</a><a href="#book">Book</a><a href="#assistant">Ask the assistant</a></nav></header>
+<main>
+<section class="hero">
+  <p class="tag">Demo business · fictional town</p>
+  <h1>We come to your driveway.<br><span>Your browser runs the front desk.</span></h1>
+  <p class="lead">Northgate Mobile Detailing is a made-up small business. Its website publishes an <strong>agent network as a JSON file</strong> and runs it in your browser with your own AI key, so the owner pays for no model calls.</p>
+  <p class="cta"><a class="btn" href="#assistant">Ask the assistant</a> <a class="btn ghost" href="#services">See services</a></p>
+</section>
+
+<section id="services" aria-labelledby="svc-h">
+  <h2 id="svc-h">Services and prices</h2>
+  <label class="size">Vehicle size
+    <select id="size"><option value="small">Small (coupe, hatchback)</option><option value="medium" selected>Medium (sedan, small SUV)</option><option value="large">Large (truck, full SUV, van)</option></select></label>
+  <ul class="svc-list">
+    <li><button id="svc-express_wash" type="button" aria-pressed="false"><b>Express hand wash</b><small>Hand wash, wheels, windows, tire shine · 45 min</small><span id="price-express_wash" class="price">$55</span></button></li>
+    <li><button id="svc-interior_clean" type="button" aria-pressed="false"><b>Interior deep clean</b><small>Vacuum, steam clean seats and mats, dash, glass · 90 min</small><span id="price-interior_clean" class="price">$115</span></button></li>
+    <li><button id="svc-wax_seal" type="button" aria-pressed="false"><b>Wax and paint seal</b><small>Clay bar, hand wax, 3-month sealant · 60 min</small><span id="price-wax_seal" class="price">$85</span></button></li>
+    <li><button id="svc-pet_hair" type="button" aria-pressed="false"><b>Pet hair removal</b><small>Rubber-tool and vacuum removal · 40 min</small><span id="price-pet_hair" class="price">$50</span></button></li>
+    <li><button id="svc-headlight_restore" type="button" aria-pressed="false"><b>Headlight restoration</b><small>Both lights sanded, polished, sealed · 50 min</small><span id="price-headlight_restore" class="price">$60</span></button></li>
+  </ul>
+  <p class="fine">Pick 3 or more services for 10% off. Monday to Saturday, 8:00 am to 5:00 pm. Within 15 miles of downtown Northgate.</p>
+</section>
+
+<section id="book" aria-labelledby="book-h" class="card">
+  <h2 id="book-h">Your estimate</h2>
+  <pre id="estimate-lines" class="lines">Nothing selected yet.</pre>
+  <p id="estimate-total" class="total">$0</p>
+  <form id="booking-form" autocomplete="off">
+    <label>Name <input id="name" required maxlength="80"></label>
+    <label>Date <input id="date" type="date" required></label>
+    <label>Start time <input id="time" type="time" required value="10:00"></label>
+    <button class="btn" type="submit">Request booking (demo)</button>
+  </form>
+  <p id="request-result" role="status"></p>
+  <p class="fine" id="contact">Demo only: nothing is charged and the request is not sent to any business. Contact: hello@example.invalid</p>
+</section>
+
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask Northgate</h2>
+  <p>One agent, published as an agent-network JSON file, answers from this page's real data, fills your estimate and records a demo booking request. It runs in this tab.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens. Your key is saved only in this browser (this site's origin); remove it with <em>Delete setup</em> in AI model settings, and use a key with a low spending limit.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+</main>
+<footer><p>Open source (Apache-2.0): <a href="https://github.com/jdog21232-tech/northgate-agentic-web">source repository</a>. Agent network: <a href="northgate_detailing.network.json">network JSON</a> · <a href="agent-manifest.json">manifest</a> · <a href="https://github.com/jdog21232-tech/northgate-agentic-web/tree/main/site/runtime">runtime</a>. Built for the Open Agentic Web Challenge.</p></footer>
+</body>
+</html>

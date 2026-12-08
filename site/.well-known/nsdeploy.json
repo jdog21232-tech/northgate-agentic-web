@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "northgate_detailing",
+      "front_man": "northgate_assistant",
+      "aliases": [
+        "northgate_detailing",
+        "northgate_assistant"
+      ],
+      "url": "northgate_detailing"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
