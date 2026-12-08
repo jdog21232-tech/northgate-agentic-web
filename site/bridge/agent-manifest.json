@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "northgate_detailing"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

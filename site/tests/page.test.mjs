@@ -1,0 +1,55 @@
+// Copy, accessibility and hygiene checks for the public page (review R-OAW1207 fixes). Offline.
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import test from "node:test";
+const read = (p) => readFile(new URL(`../${p}`, import.meta.url), "utf8");
+const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+
+test("page tells visitors where the key is saved and how to remove it (A-M2)", async () => {
+  const html = await read("index.html");
+  assert.match(html, /key is saved only in this browser/);
+  assert.match(html, /Delete setup/);
+});
+test("page does not overclaim: one agent, no 'multi-agent' (A-L1, B-M2)", async () => {
+  const html = await read("index.html");
+  assert.ok(!/multi-agent/i.test(html));
+  assert.match(html, /One agent, published as an agent-network JSON file/);
+});
+test("sent/not-sent wording is consistent (B-L2, A-L4)", async () => {
+  const html = await read("index.html"), js = await read("site.js");
+  assert.ok(!/and sends a booking request/.test(html));
+  assert.ok(!html.includes("nothing leaves this page") && !js.includes("nothing leaves this page"));
+});
+test("footer links the public source repository (B-M1)", async () => {
+  assert.match(await read("index.html"), /href="https:\/\/github\.com\/jdog21232-tech\/northgate-agentic-web"/);
+});
+test("eyebrow and body colours meet WCAG AA 4.5:1 (B-M3)", async () => {
+  const css = await read("styles.css");
+  const amber = css.match(/--amber:(#[0-9a-f]{6})/i)[1], paper = css.match(/--paper:(#[0-9a-f]{6})/i)[1], green = css.match(/--green:(#[0-9a-f]{6})/i)[1];
+  assert.ok(ratio(amber, paper) >= 4.5, `amber on paper ${ratio(amber, paper).toFixed(2)}`);
+  assert.ok(ratio("#ffffff", green) >= 4.5);
+});
+test("chat input gets an accessible name after boot (B-L1)", async () => {
+  assert.match(await read("site.js"), /setAttribute\("aria-label", "Message the assistant"\)/);
+});
+test("prompt matches the tools: no 'a booking' refusal, no phone/partner promise (A-L2)", async () => {
+  const net = await read("northgate_detailing.network.json");
+  assert.ok(!/a basket, a booking or an order/.test(net) && !/partner's link or a phone number/.test(net));
+});
+test("modified upstream files carry a notice (A-L7) and no template TODO is left (A-N1)", async () => {
+  for (const f of ["site.js", "northgate_detailing.hocon", "tests/agentified.test.mjs"]) assert.match(await read(f), /Modified from the cognizant-ai-labs/);
+  assert.ok(!/TODO/.test(await read("site.js")));
+});
+test("public files carry no internal process notes or personal data (A-L6)", async () => {
+  const banned = /dispatcher|rule 28|Codegeist|Kalshi|SESSION_MANUAL|jonathan|fauth|gmail|\/Users\/|\/Volumes\//i;
+  for (const f of ["index.html", "script.js", "site.js", "site-actions.js", "styles.css", "northgate_detailing.hocon", "agent-manifest.json", "js/site-data.js", "bridge/bridge-actions.js"])
+    assert.ok(!banned.test(await read(f)), `${f} has an internal or personal string`);
+  const root = (p) => readFile(new URL(`../../${p}`, import.meta.url), "utf8");
+  for (const f of ["README.md", "CREDITS.md", "DESIGN.md"]) assert.ok(!banned.test(await root(f)), `${f} has an internal or personal string`);
+});
+test("video script ends before 1:55 when present (A-M3)", async () => {
+  let s; try { s = await readFile(new URL("../../internal/VIDEO-SCRIPT.md", import.meta.url), "utf8"); } catch { return; }
+  const ends = [...s.matchAll(/\| \d:\d\d-(\d):(\d\d) \|/g)].map((m) => +m[1] * 60 + +m[2]);
+  assert.ok(Math.max(...ends) <= 115, `last segment ends at ${Math.max(...ends)}s`);
+});

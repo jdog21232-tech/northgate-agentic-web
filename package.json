@@ -1,0 +1,4 @@
+{ "name": "justgreen-open-agentic-web", "version": "0.1.0", "private": true, "type": "module", "license": "Apache-2.0",
+  "scripts": { "build": "node tools/build_network.mjs site/northgate_detailing.hocon --manifest site/agent-manifest.json",
+    "check": "node tools/build_network.mjs site/northgate_detailing.hocon --manifest site/agent-manifest.json --check",
+    "test": "node --test \"site/tests/*.test.mjs\"", "serve": "node tools/serve_site.mjs site --port 8091" } }
