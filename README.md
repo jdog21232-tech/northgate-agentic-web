@@ -13,13 +13,14 @@ site/northgate_detailing.hocon -> .network.json         agent network (source an
 site/agent-manifest.json links.json .well-known/        publication metadata (built files must not be hand-edited)
 site/bridge/                                            what other agent sites may call (public read only)
 site/runtime/                                           upstream browser runtime, unchanged
-site/tests/                                             17 offline tests, scripted model, no keys
-tools/ templates/                                       upstream build and serve scripts, unchanged
+site/tests/                                             27 offline tests, scripted model, no keys
+tools/ templates/                                       upstream build and serve scripts (check_partner imports point at site/runtime)
+kit/front-desk-kit/                                     our reusable 3-file pattern for any small-business site (8 tests)
 ```
 ## Run (no keys needed to look around)
 ```bash
 npm run build && npm run check   # rebuild and verify the published files
-npm test                          # 17 offline tests
+npm test                          # 27 offline tests
 npm run serve                     # http://127.0.0.1:8091
 ```
 To chat, open **AI model settings** on the page and use your own key (Otari, OpenRouter, or any CORS-enabled OpenAI-compatible endpoint, or a local Ollama). Use a low-limit key. There is no server and nothing is stored on our side. The runtime saves your key in this browser only (localStorage on this site's origin) until you press Delete setup. Do not host other sites on the same origin that you do not fully control.
