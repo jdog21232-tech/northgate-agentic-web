@@ -59,6 +59,7 @@
     <button class="btn" type="submit">Request booking (demo)</button>
   </form>
   <p id="request-result" role="status" tabindex="-1"></p>
+  <p class="fine" id="booking-trust">The assistant never books without your OK.</p>
   <p class="fine" id="contact">Demo only: nothing is charged and the request is not sent to any business. Contact: hello@justgreentechnology.com</p>
 </section>
 
@@ -87,6 +88,11 @@
     <p id="guided-progress" class="guided-progress">Next: step 1 of 4</p>
     <div id="guided-log" class="guided-log" role="log" aria-live="polite" aria-label="Guided demo transcript"></div>
   </section>
+  <aside id="partner-disclosure" class="partner-callout" aria-labelledby="partner-heading">
+    <h3 id="partner-heading">Glass and ceramic partner: Prairie Glass &amp; Ceramic</h3>
+    <p>Need windshield repair, glass coating or ceramic tint? Ask the assistant to check our partner's public prices, or visit <a href="http://127.0.0.1:8092/">Prairie Glass &amp; Ceramic</a> directly.</p>
+    <p id="partner-privacy">Declining sends nothing to the partner. Allowing lets your browser read the partner's public prices. Your name, booking and key are never sent to the partner.</p>
+  </aside>
   <div id="agent-app">
     <div data-ns-slot="header"></div>
     <div class="assistant-panels">

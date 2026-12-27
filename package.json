@@ -1,4 +1,15 @@
-{ "name": "justgreen-open-agentic-web", "version": "0.1.0", "private": true, "type": "module", "license": "Apache-2.0",
-  "scripts": { "build": "node tools/build_network.mjs site/northgate_detailing.hocon --manifest site/agent-manifest.json",
-    "check": "node tools/build_network.mjs site/northgate_detailing.hocon --manifest site/agent-manifest.json --check",
-    "test": "node --test \"site/tests/*.test.mjs\" \"kit/front-desk-kit/tests/*.test.mjs\"", "serve": "node tools/serve_site.mjs site --port 8091" } }
+{
+  "name": "justgreen-open-agentic-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node tools/build_network.mjs site/northgate_detailing.hocon --manifest site/agent-manifest.json && node tools/build_network.mjs partner/prairie-glass-ceramic/prairie_glass.hocon --manifest partner/prairie-glass-ceramic/agent-manifest.json",
+    "check": "node tools/build_network.mjs site/northgate_detailing.hocon --manifest site/agent-manifest.json --check && node tools/build_network.mjs partner/prairie-glass-ceramic/prairie_glass.hocon --manifest partner/prairie-glass-ceramic/agent-manifest.json --check",
+    "test": "node --test \"site/tests/*.test.mjs\" \"kit/front-desk-kit/tests/*.test.mjs\" \"partner/prairie-glass-ceramic/tests/*.test.mjs\"",
+    "serve": "node tools/serve_site.mjs site --port 8091",
+    "serve:partner": "node tools/serve_site.mjs partner/prairie-glass-ceramic --port 8092",
+    "serve:both": "node tools/serve_two_sites.mjs"
+  }
+}

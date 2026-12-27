@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "prairie_glass",
+      "front_man": "prairie_glass_assistant",
+      "aliases": [
+        "prairie_glass",
+        "prairie_glass_assistant"
+      ],
+      "url": "prairie_glass"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

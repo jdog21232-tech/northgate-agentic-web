@@ -1,6 +1,6 @@
-// Copy, accessibility and hygiene checks for the public page (review R-OAW1207 fixes). Offline.
+// Copy, accessibility, tap-target, peer-policy and hygiene checks for the public page. Offline.
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 const read = (p) => readFile(new URL(`../${p}`, import.meta.url), "utf8");
 const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
@@ -24,11 +24,24 @@ test("sent/not-sent wording is consistent (B-L2, A-L4)", async () => {
 test("footer links the public source repository (B-M1)", async () => {
   assert.match(await read("index.html"), /href="https:\/\/github\.com\/jdog21232-tech\/northgate-agentic-web"/);
 });
-test("eyebrow and body colours meet WCAG AA 4.5:1 (B-M3)", async () => {
+test("eyebrow, body and gold primary button colours meet WCAG AA 4.5:1 (B-M3)", async () => {
   const css = await read("styles.css");
-  const amber = css.match(/--amber:(#[0-9a-f]{6})/i)[1], paper = css.match(/--paper:(#[0-9a-f]{6})/i)[1], green = css.match(/--green:(#[0-9a-f]{6})/i)[1];
+  const lightBlock = css.match(/:root\{([^}]+)\}/)?.[1] || "";
+  const tok = (block, name) => block.match(new RegExp(name + ":(#[0-9a-f]{6})", "i"))?.[1];
+  const amber = tok(lightBlock, "--amber"), paper = tok(lightBlock, "--paper"), green = tok(lightBlock, "--green");
+  const btn = tok(lightBlock, "--green-btn"), onPrimary = tok(lightBlock, "--on-primary");
   assert.ok(ratio(amber, paper) >= 4.5, `amber on paper ${ratio(amber, paper).toFixed(2)}`);
-  assert.ok(ratio("#ffffff", green) >= 4.5);
+  assert.ok(ratio("#ffffff", green) >= 4.5, `white on green ${ratio("#ffffff", green).toFixed(2)}`);
+  assert.equal(onPrimary?.toLowerCase(), "#0a0f0c");
+  assert.ok(ratio(onPrimary, btn) >= 4.5, `on-primary on gold btn ${ratio(onPrimary, btn).toFixed(2)}`);
+  assert.match(css, /\.btn\{[^}]*color:var\(--on-primary\)/);
+  assert.match(css, /\.btn:hover\{[^}]*color:var\(--on-primary\)/);
+  assert.match(css, /body > dialog button\{[^}]*color:var\(--on-primary\)/);
+});
+test("manifest theme.primary stays #1f6b4a green for white-text runtime buttons", async () => {
+  const manifest = JSON.parse(await read("agent-manifest.json"));
+  assert.equal(manifest.theme.primary, "#1f6b4a");
+  assert.ok(ratio("#ffffff", manifest.theme.primary) >= 4.5);
 });
 test("chat input gets an accessible name after boot (B-L1)", async () => {
   assert.match(await read("site.js"), /setAttribute\("aria-label", "Message the assistant"\)/);
@@ -42,8 +55,6 @@ test("modified upstream files carry a notice (A-L7) and no template TODO is left
   assert.ok(!/TODO/.test(await read("site.js")));
 });
 test("public files carry no internal process notes or personal data (A-L6)", async () => {
-  // Generic patterns only. Personal words live in the gitignored internal/private-words.txt (one per line) and are
-  // checked only where that file exists, so this public file names none of them in any form.
   let extra = [];
   try { extra = (await readFile(new URL("../../internal/private-words.txt", import.meta.url), "utf8")).split("\n").map((w) => w.trim().toLowerCase()).filter(Boolean); } catch { /* public checkout: no private list */ }
   const generic = /dispatcher|rule 28|Codegeist|SESSION_MANUAL|gmail|\/Users\/|\/Volumes\//i;
@@ -61,11 +72,12 @@ test("video script ends before 1:55 when present (A-M3)", async () => {
 
 test("dark mode tokens and assistant accent colours meet WCAG AA 4.5:1", async () => {
   const css = await read("styles.css");
-  const darkBlock = css.match(/[data-theme="dark"]{([^}]+)}/)?.[1] || "";
+  const darkBlock = css.match(/\[data-theme="dark"\]\{([^}]+)\}/)?.[1] || "";
   assert.ok(darkBlock.length > 0, "styles.css has a dark token block");
   const tok = (block, name) => block.match(new RegExp(name + ":(#[0-9a-f]{6})", "i"))?.[1];
   const paper = tok(darkBlock, "--paper"), card = tok(darkBlock, "--card"), ink = tok(darkBlock, "--ink");
-  const muted = tok(darkBlock, "--ink-muted"), green = tok(darkBlock, "--green"), btn = tok(darkBlock, "--green-btn"), amber = tok(darkBlock, "--amber");
+  const muted = tok(darkBlock, "--ink-muted"), green = tok(darkBlock, "--green"), btn = tok(darkBlock, "--green-btn"), onPrimary = tok(darkBlock, "--on-primary"), amber = tok(darkBlock, "--amber");
+  assert.equal(paper?.toLowerCase(), "#0a0f0c");
   for (const [label, a, b] of [
     ["dark ink on paper", ink, paper],
     ["dark ink on card", ink, card],
@@ -73,7 +85,7 @@ test("dark mode tokens and assistant accent colours meet WCAG AA 4.5:1", async (
     ["dark muted on card", muted, card],
     ["dark green on paper", green, paper],
     ["dark green on card", green, card],
-    ["dark white on green-btn", "#ffffff", btn],
+    ["dark on-primary on gold btn", onPrimary, btn],
     ["dark amber on paper", amber, paper],
   ]) {
     assert.ok(a && b, label + " tokens exist");
@@ -90,6 +102,43 @@ test("theme toggle is accessible and styles avoid off-brand blue or magenta", as
   assert.match(html, /id="theme-toggle"[^>]*aria-label=/);
   assert.match(html, /id="theme-toggle"[^>]*aria-pressed=/);
   assert.match(html, /jg-theme/);
-  assert.ok(!/#2563eb|magenta|fuchsia|#ff00ff|#d946ef|#ec4899|#a855f7|#9333ea|#c026d3/i.test(css), "no off-brand blue or magenta in styles.css");
+  assert.ok(!/#2563eb|#7dd3fc|magenta|fuchsia|#ff00ff|#d946ef|#ec4899|#a855f7|#9333ea|#c026d3/i.test(css), "no off-brand blue or magenta in styles.css");
 });
 
+test("all 11+ mobile tap target selectors enforce >= 44px height at 390px", async () => {
+  const css = await read("styles.css");
+  assert.match(css, /nav a\{[^}]*min-height:44px[^}]*min-width:44px/);
+  assert.match(css, /footer a\{[^}]*min-height:44px/);
+  for (const sel of [
+    "#agent-app .ns-settings-body button",
+    "#agent-app #ns-apply",
+    "#agent-app #ns-connect-otari",
+    "#agent-app #ns-connect-openrouter",
+    "#agent-app #ns-save-profile",
+    "#agent-app #ns-delete-profile",
+    "#agent-app summary",
+    ".assistant-review summary",
+    "#agent-app .ns-settings a",
+  ]) {
+    assert.ok(css.includes(sel), `styles.css enforces 44px tap target for ${sel}`);
+  }
+});
+
+test("honest form trust cue and exact partner privacy wording are present", async () => {
+  const html = await read("index.html");
+  assert.ok(html.includes("The assistant never books without your OK."));
+  assert.ok(html.includes("Declining sends nothing to the partner. Allowing lets your browser read the partner's public prices. Your name, booking and key are never sent to the partner."));
+});
+
+test("peer policy stays closed with exact-origin allowlist, empty imports, link_labels and partner_rules", async () => {
+  const manifest = JSON.parse(await read("agent-manifest.json"));
+  const net = JSON.parse(await read("northgate_detailing.network.json"));
+  assert.equal(manifest.peer_policy.mode, "closed");
+  assert.deepEqual(manifest.linking.imports, []);
+  assert.ok(Array.isArray(manifest.allowed_peers) && manifest.allowed_peers.length >= 1);
+  for (const origin of manifest.allowed_peers) {
+    assert.equal(new URL(origin).origin, origin, `allowed_peers entry ${origin} is an exact origin`);
+  }
+  assert.equal(net.link_labels["http://127.0.0.1:8092/prairie_glass"], "Prairie Glass & Ceramic");
+  assert.ok(net.commondefs.replacement_strings.partner_rules.includes("Never put names, emails, phone numbers or booking codes in a request."));
+});

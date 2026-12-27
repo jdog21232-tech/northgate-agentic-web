@@ -50,7 +50,7 @@ export class App {
       business: SiteData.NAME, catalog: SiteData.CATALOG, vehicleSizes: SiteData.SIZES, hours: SiteData.HOURS.label,
       serviceArea: SiteData.AREA, bundleDiscount: `${SiteData.BUNDLE_DISCOUNT.percent}% off when you pick ${SiteData.BUNDLE_DISCOUNT.minServices} or more services`,
       notSupported: SiteData.NOT_SUPPORTED, selection: { size: this.size, services: [...this.selected], estimate: est }, version: this.version,
-      latestRequest: this.request,
+      partnerSite: SiteData.PARTNER, latestRequest: this.request,
     };
   }
   catalogIds() { return SiteData.ids(); }

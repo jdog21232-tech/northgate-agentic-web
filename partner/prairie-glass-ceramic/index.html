@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prairie Glass &amp; Ceramic (partner demo agentic website)</title>
+<meta name="description" content="Companion partner site built from the JustGreen Technology front-desk kit for the Open Agentic Web Challenge.">
+<script>
+(function(){try{var s=localStorage.getItem("jg-theme");var d=s==="dark"||(s!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}})();
+</script>
+<link rel="stylesheet" href="styles.css">
+<link rel="agent-manifest" href="agent-manifest.json">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top" id="top">Prairie Glass &amp; Ceramic</a>
+  <div class="top-controls">
+    <nav aria-label="Sections"><a href="#services">Services</a><a href="#book">Book</a><a href="#assistant">Assistant</a></nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <p class="tag">Partner demo business · fictional town</p>
+  <h1>Glass repair and ceramic protection.<br><span>Public prices other sites can read.</span></h1>
+  <p class="lead">Prairie Glass &amp; Ceramic is the companion partner site built from the JustGreen Technology front-desk kit. Its read-only action bridge shares public service prices with allowlisted partner sites after visitor consent.</p>
+  <p class="cta"><a class="btn" href="#services">See prices</a> <a class="btn ghost" href="#assistant">Ask the assistant</a></p>
+</section>
+
+<section id="services" aria-labelledby="svc-h">
+  <h2 id="svc-h">Services and prices</h2>
+  <label class="size">Vehicle size
+    <select id="size"><option value="small">Small (coupe, hatchback)</option><option value="medium" selected>Medium (sedan, small SUV)</option><option value="large">Large (truck, full SUV, van)</option></select></label>
+  <ul class="svc-list">
+    <li><button id="svc-chip_repair" type="button" aria-pressed="false"><b>Windshield rock-chip repair</b><small>Resin fill, UV cure, optical polish for one star or bullseye chip · 35 min</small><span id="price-chip_repair" class="price">$65</span></button></li>
+    <li><button id="svc-glass_coating" type="button" aria-pressed="false"><b>Hydrophobic glass coating</b><small>Deep glass decon and rain-repellent coating on all exterior windows · 45 min</small><span id="price-glass_coating" class="price">$85</span></button></li>
+    <li><button id="svc-ceramic_tint" type="button" aria-pressed="false"><b>Ceramic window tint (front two)</b><small>Heat-rejecting ceramic film matched to legal front-side shade · 75 min</small><span id="price-ceramic_tint" class="price">$180</span></button></li>
+    <li><button id="svc-ceramic_seal" type="button" aria-pressed="false"><b>1-year ceramic paint coat</b><small>Prep wash, iron decon, panel wipe, 1-year SiO2 ceramic coat · 120 min</small><span id="price-ceramic_seal" class="price">$340</span></button></li>
+  </ul>
+  <p class="fine">Pick 2 or more services for 10% off. Monday to Saturday, 8:00 am to 5:00 pm. Northgate metro area (fictional demo town).</p>
+</section>
+
+<section id="book" aria-labelledby="book-h" class="card">
+  <h2 id="book-h">Your estimate</h2>
+  <pre id="estimate-lines" class="lines">Nothing selected yet.</pre>
+  <p id="estimate-total" class="total">$0</p>
+  <form id="booking-form" autocomplete="off">
+    <label>Name <input id="name" required maxlength="80"></label>
+    <label>Date <input id="date" type="date" required></label>
+    <label>Start time <input id="time" type="time" required value="10:00"></label>
+    <button class="btn" type="submit">Request booking (demo)</button>
+  </form>
+  <p id="request-result" role="status" tabindex="-1"></p>
+  <p class="fine" id="booking-trust">The assistant never books without your OK.</p>
+  <p class="fine" id="contact">Demo only: nothing is charged and the request is not sent to any business. Contact: hello@justgreentechnology.com</p>
+</section>
+
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask Prairie Glass &amp; Ceramic</h2>
+  <p>One agent, published as an agent-network JSON file, answers from this page's real data and shares a read-only public price bridge for partner sites.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="assistant-panels">
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+    <div data-ns-slot="settings"></div>
+  </div>
+</section>
+</main>
+<footer><p>Built by JustGreen Technology for the Open Agentic Web Challenge. Open source (Apache-2.0): <a href="https://github.com/jdog21232-tech/northgate-agentic-web">source repository</a>. Agent network: <a href="prairie_glass.network.json">network JSON</a> · <a href="agent-manifest.json">manifest</a>.</p></footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /* JustGreen Technology dual-theme design tokens (Light default + Dark mode) */
-:root{--green:#0b6b4f;--green-hover:#08543e;--green-btn:#0b6b4f;--green-btn-hover:#08543e;--green-soft:#e6f4ee;--green-tint:#edf6f1;--ink:#12211b;--ink-muted:#425950;--paper:#f5f7f5;--card:#ffffff;--surface-2:#eef3f0;--line:#cfdcd5;--amber:#8a4f00;--gloss-hi:#34a87d;--brand-mark-shine:#ffffff;--shadow:0 1px 2px rgba(18,33,27,.06);--r:10px;color-scheme:light}
-[data-theme="dark"]{--green:#2ec48a;--green-hover:#52d6a3;--green-btn:#0f7a53;--green-btn-hover:#0c6645;--green-soft:#133025;--green-tint:#172922;--ink:#e8f1ec;--ink-muted:#9eb5aa;--paper:#0b1411;--card:#111f1a;--surface-2:#172922;--line:#274036;--amber:#f0b429;--gloss-hi:#6ee7b7;--brand-mark-shine:#0b1411;--shadow:0 2px 8px rgba(0,0,0,.35);color-scheme:dark}
+:root{--green:#1f6b4a;--green-hover:#143d2b;--green-btn:#f2c14e;--green-btn-hover:#e5b23e;--on-primary:#0a0f0c;--green-soft:#eaf2ed;--green-tint:#f0f6f2;--ink:#0a0f0c;--ink-muted:#46594f;--paper:#f4f8f5;--card:#ffffff;--surface-2:#eaf2ed;--line:#c4d7cc;--amber:#8a4f00;--focus:#1f6b4a;--gloss-hi:#34a87d;--brand-mark-shine:#ffffff;--shadow:0 1px 2px rgba(10,15,12,.06);--r:10px;color-scheme:light}
+[data-theme="dark"]{--green:#8cc2a6;--green-hover:#b6ccc0;--green-btn:#f2c14e;--green-btn-hover:#ffd166;--on-primary:#0a0f0c;--green-soft:#163223;--green-tint:#0e1c15;--ink:#f3f8f5;--ink-muted:#b6ccc0;--paper:#0a0f0c;--card:#11261c;--surface-2:#163223;--line:#274435;--amber:#f2c14e;--focus:#f2c14e;--gloss-hi:#f2c14e;--brand-mark-shine:#0a0f0c;--shadow:0 2px 8px rgba(0,0,0,.4);color-scheme:dark}
 
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
@@ -14,14 +14,14 @@ a:hover{color:var(--green-hover)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .brand{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-weight:800;font-size:1.2rem;text-decoration:none;min-height:44px}
 .top-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-nav a{color:var(--ink);min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600}
+nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav a{color:var(--ink);min-height:44px;min-width:44px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600}
 nav a:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
 .theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
 .theme-toggle:hover{border-color:var(--green);background:var(--green-soft)}
 .theme-icon{font-size:1rem;line-height:1}
 
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
 /* Hero */
 .hero h1{font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.08;margin:.2em 0;letter-spacing:-.02em}
@@ -30,8 +30,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media (prefers-reduced-motion:reduce){.hero h1 span{animation:none;background:none;color:var(--green)}body,.theme-toggle,.btn,.svc-list button{transition:none}}
 .tag{color:var(--amber);font-weight:700;text-transform:uppercase;font-size:.8rem;letter-spacing:.08em;margin:0}
 .lead{max-width:60ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:var(--r);background:var(--green-btn);color:#ffffff;border:0;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
-.btn:hover{background:var(--green-btn-hover);color:#ffffff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:var(--r);background:var(--green-btn);color:var(--on-primary);border:1.5px solid rgba(10,15,12,.22);font:inherit;font-weight:700;text-decoration:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.btn:hover{background:var(--green-btn-hover);color:var(--on-primary)}
+[data-theme="dark"] .btn{border-color:transparent}
 .btn.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
 .btn.ghost:hover{background:var(--green-soft);color:var(--green)}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
@@ -56,37 +57,44 @@ label{display:grid;gap:4px;font-weight:600}
 .fine{color:var(--ink-muted);font-size:.9rem}
 @media (min-width:640px){form{grid-template-columns:1fr 1fr 1fr}form .btn{grid-column:1/-1}}
 footer{padding-top:16px;padding-bottom:40px;border-top:1px solid var(--line);color:var(--ink-muted);font-size:.9rem}
-footer a{display:inline-block;min-height:24px;padding:2px 0;color:var(--green)}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--green)}
 
 /* Assistant layout & JustGreen Technology runtime theming */
 .assistant{margin-top:48px}
 .assistant-note{color:var(--ink-muted);font-size:.95rem}
+
+/* Partner privacy disclosure & link card */
+.partner-callout{background:var(--card);border:1.5px solid var(--line);border-left:4px solid var(--green);border-radius:var(--r);padding:14px 16px;margin:16px 0;box-shadow:var(--shadow)}
+.partner-callout h3{margin:0 0 6px;font-size:1rem;color:var(--ink)}
+.partner-callout p{margin:0 0 8px;color:var(--ink-muted);font-size:.95rem}
+.partner-callout p:last-child{margin-bottom:0}
+.partner-callout a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 
 /* Runtime CSS variables: white text sits on --ns-primary and --ns-accent, so both
    maintain >= 4.5:1 contrast with #ffffff in Light and Dark themes. */
 #agent-app{
   --ns-font:system-ui,-apple-system,"Segoe UI",sans-serif;
   --ns-bg:#ffffff;
-  --ns-fg:#12211b;
-  --ns-primary:#0b6b4f;
-  --ns-accent:#0b6b4f;
-  --ns-border:#cfdcd5;
-  --ns-panelbg:#f5f7f5;
-  --ns-msgbg:#edf6f1;
-  --ns-muted:#425950;
-  --ns-user-bg:#0b6b4f;
+  --ns-fg:#0a0f0c;
+  --ns-primary:#1f6b4a;
+  --ns-accent:#1f6b4a;
+  --ns-border:#c4d7cc;
+  --ns-panelbg:#f4f8f5;
+  --ns-msgbg:#eaf2ed;
+  --ns-muted:#46594f;
+  --ns-user-bg:#1f6b4a;
   --ns-user-fg:#ffffff;
 }
 [data-theme="dark"] #agent-app{
-  --ns-bg:#111f1a;
-  --ns-fg:#e8f1ec;
-  --ns-primary:#0f7a53;
-  --ns-accent:#0f7a53;
-  --ns-border:#274036;
-  --ns-panelbg:#0e1a16;
-  --ns-msgbg:#192d25;
-  --ns-muted:#9eb5aa;
-  --ns-user-bg:#0f7a53;
+  --ns-bg:#11261c;
+  --ns-fg:#f3f8f5;
+  --ns-primary:#1e5840;
+  --ns-accent:#1e5840;
+  --ns-border:#274435;
+  --ns-panelbg:#0e1c15;
+  --ns-msgbg:#163223;
+  --ns-muted:#b6ccc0;
+  --ns-user-bg:#1e5840;
   --ns-user-fg:#ffffff;
 }
 
@@ -107,13 +115,26 @@ footer a{display:inline-block;min-height:24px;padding:2px 0;color:var(--green)}
 #agent-app .ns-w-choice{color:var(--ns-fg)}
 #agent-app .ns-devtoggle:not(.on):hover,#agent-app .ns-modal-close:hover{background:transparent}
 #agent-app .ns-w-choice:disabled:hover{background:var(--surface-2)}
-#agent-app .ns-consent{background:#fffbeb;color:#12211b;border-color:#d97706}
+#agent-app .ns-consent{background:#fef9e7;color:#0a0f0c;border-color:#8a4f00}
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status{display:none}
 #agent-app .ns-msg{overflow-wrap:break-word}
 #agent-app .ns-consent-actions{flex-wrap:wrap}
 #agent-app .ns-consent-actions button{white-space:nowrap;min-height:44px}
 #agent-app .ns-inputbar input{min-height:44px;background:var(--card);color:var(--ink);border-color:var(--ns-border)}
 #agent-app .ns-inputbar button,#agent-app .ns-w-btn,#agent-app .ns-devtoggle{min-height:44px}
+
+/* Mobile >= 44px tap targets across runtime settings, summaries, links, and dialogs */
+#agent-app .ns-settings-body button,
+#agent-app .ns-settings button,
+#agent-app #ns-apply,
+#agent-app #ns-connect-otari,
+#agent-app #ns-connect-openrouter,
+#agent-app #ns-save-profile,
+#agent-app #ns-delete-profile{min-height:44px;min-width:44px;padding:8px 14px}
+#agent-app summary,
+.assistant-review summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+#agent-app .ns-settings a,
+#agent-app a{display:inline-flex;align-items:center;min-height:44px}
 
 /* Dark mode overrides for runtime surfaces that hardcode light colors in upstream ui.js */
 [data-theme="dark"] #agent-app .ns-agents,
@@ -136,27 +157,28 @@ footer a{display:inline-block;min-height:24px;padding:2px 0;color:var(--green)}
 [data-theme="dark"] #agent-app .ns-settings select{background:var(--surface-2);color:var(--ns-fg);border-color:var(--ns-border)}
 [data-theme="dark"] #agent-app .ns-settings,
 [data-theme="dark"] #agent-app .ns-settings-body{background:var(--card);border-color:var(--ns-border);color:var(--ns-fg)}
-[data-theme="dark"] #agent-app .ns-consent{background:#261f0d;border-color:#d99b1e;color:#f7ecd2}
+[data-theme="dark"] #agent-app .ns-consent{background:#231e0d;border-color:#f2c14e;color:#f3f8f5}
 [data-theme="dark"] #agent-app .ns-consent-sub,
-[data-theme="dark"] #agent-app .ns-consent-req{color:#e2cf9f}
-[data-theme="dark"] #agent-app .ns-consent-actions button.ghost{color:#f0b429;border-color:#d99b1e}
-[data-theme="dark"] #agent-app .ns-consent-done{color:#52d6a3}
-[data-theme="dark"] #agent-app .ns-linker{background:#102420;border-color:var(--green);color:var(--ns-fg)}
+[data-theme="dark"] #agent-app .ns-consent-req{color:#d9e7df}
+[data-theme="dark"] #agent-app .ns-consent-actions button.ghost{color:#f2c14e;border-color:#f2c14e}
+[data-theme="dark"] #agent-app .ns-consent-done{color:#8cc2a6}
+[data-theme="dark"] #agent-app .ns-linker{background:#0e1c15;border-color:var(--green);color:var(--ns-fg)}
 [data-theme="dark"] #agent-app .ns-devtoggle{color:var(--ns-muted);border-color:var(--ns-border)}
-[data-theme="dark"] #agent-app .ns-devtoggle.on{background:var(--green-btn);color:#ffffff;border-color:var(--green-btn)}
-[data-theme="dark"] #agent-app .ns-llmbadge.mock{background:#2e240d;color:#f6c85f;border-color:#b88618}
-[data-theme="dark"] #agent-app .ns-llmbadge.real{background:#102d21;color:#6ee7b7;border-color:#1f8a60}
-[data-theme="dark"] #agent-app .ns-llmbadge.pending{background:#122926;color:#7dd3fc;border-color:#2c6b78}
-[data-theme="dark"] #agent-app .ns-llmbadge.error{background:#301417;color:#fca5a5;border-color:#b91c1c}
-[data-theme="dark"] #agent-app .ns-node.origin{background:#2e240d;border-color:#b88618;color:#f6c85f}
+[data-theme="dark"] #agent-app .ns-devtoggle.on{background:#1f6b4a;color:#ffffff;border-color:#1f6b4a}
+[data-theme="dark"] #agent-app .ns-llmbadge.mock{background:#231e0d;color:#f2c14e;border-color:#b88618}
+[data-theme="dark"] #agent-app .ns-llmbadge.real{background:#0e261b;color:#8cc2a6;border-color:#1f6b4a}
+[data-theme="dark"] #agent-app .ns-llmbadge.pending{background:#11261c;color:#8cc2a6;border-color:#1f6b4a}
+[data-theme="dark"] #agent-app .ns-llmbadge.error{background:#301417;color:#ff7a6e;border-color:#b8372a}
+[data-theme="dark"] #agent-app .ns-node.origin{background:#231e0d;border-color:#b88618;color:#f2c14e}
 [data-theme="dark"] #agent-app .ns-modal-close{color:var(--ns-muted)}
 
 /* Confirmation dialogs appended to <body> outside #agent-app */
 body > dialog{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
 body > dialog::backdrop{background:rgba(6,14,11,.62)}
 body > dialog h2{margin:0 0 12px;font:700 1.25em system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
-body > dialog button{min-height:44px;padding:0 16px;border-radius:var(--r);border:0;background:var(--green-btn);color:#ffffff;font:inherit;font-weight:700;cursor:pointer;margin:4px 8px 4px 0}
-body > dialog button:hover{background:var(--green-btn-hover)}
+body > dialog button{min-height:44px;padding:0 16px;border-radius:var(--r);border:1.5px solid rgba(10,15,12,.22);background:var(--green-btn);color:var(--on-primary);font:inherit;font-weight:700;cursor:pointer;margin:4px 8px 4px 0}
+body > dialog button:hover{background:var(--green-btn-hover);color:var(--on-primary)}
+[data-theme="dark"] body > dialog button{border-color:transparent}
 .assistant-review{max-width:640px;width:min(640px,calc(100vw - 24px));max-height:85vh;overflow:auto;padding:24px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .assistant-review dl{display:grid;grid-template-columns:fit-content(40%) 1fr;gap:4px 16px;margin:12px 0}
 .assistant-review dt{font-weight:600;color:var(--ink-muted)}
@@ -164,7 +186,7 @@ body > dialog button:hover{background:var(--green-btn-hover)}
 .assistant-review details{margin:12px 0}
 .assistant-review pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);color:var(--ink);padding:10px;border-radius:8px;border:1px solid var(--line)}
 .assistant-review .assistant-decline{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.assistant-review .assistant-decline:hover{background:var(--surface-2);border-color:var(--green)}
+.assistant-review .assistant-decline:hover{background:var(--surface-2);border-color:var(--green);color:var(--ink)}
 
 /* Tablet & Mobile responsive (verified for 390x844 phone viewport, zero horizontal overflow) */
 @media (max-width:760px){
@@ -178,7 +200,7 @@ body > dialog button:hover{background:var(--green-btn-hover)}
   main section{margin:28px 0}
   .top{gap:8px}
   .top-controls{width:100%;justify-content:space-between;gap:8px}
-  nav{gap:12px}
+  nav{gap:6px}
   .cta{flex-direction:column}
   .cta .btn{width:100%}
   .card{padding:16px}
@@ -194,15 +216,15 @@ body > dialog button:hover{background:var(--green-btn-hover)}
 .clear-selection:disabled:hover{background:transparent}
 
 /* Booking result status badges (WCAG AA 4.5:1 in Light and Dark) */
-:root{--ok-bg:#e6f4ee;--ok-fg:#08543e;--ok-line:#0b6b4f;--err-bg:#fdecec;--err-fg:#8f1d1d;--err-line:#b3261e}
-[data-theme="dark"]{--ok-bg:#133025;--ok-fg:#6ee7b7;--ok-line:#2ec48a;--err-bg:#301417;--err-fg:#fca5a5;--err-line:#f87171}
+:root{--ok-bg:#eaf2ed;--ok-fg:#143d2b;--ok-line:#1f6b4a;--err-bg:#fdecec;--err-fg:#8f1d1d;--err-line:#b8372a}
+[data-theme="dark"]{--ok-bg:#163223;--ok-fg:#8cc2a6;--ok-line:#8cc2a6;--err-bg:#301417;--err-fg:#ff7a6e;--err-line:#ff7a6e}
 #request-result:empty{display:none}
 #request-result.status-ok,#request-result.status-err{margin:12px 0 0;padding:10px 14px;border-radius:var(--r);border:1.5px solid;font-weight:700;overflow-wrap:anywhere}
 #request-result.status-ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-line)}
 #request-result.status-ok::before{content:"✓ "}
 #request-result.status-err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-line)}
 #request-result.status-err::before{content:"! "}
-#request-result:focus{outline:3px solid var(--amber);outline-offset:2px}
+#request-result:focus{outline:3px solid var(--focus);outline-offset:2px}
 
 /* Keyless guided judge demo */
 .guided-demo{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px;margin:16px 0;box-shadow:var(--shadow);max-width:100%}

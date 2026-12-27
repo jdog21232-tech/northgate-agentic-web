@@ -1,0 +1,16 @@
+# Render Static Site blueprint for Prairie Glass & Ceramic (companion partner origin)
+# Deploy manually via Render dashboard when ready (Dec 30-31 milestone).
+# Important: Do NOT add X-Frame-Options or frame-ancestors on /bridge/* so the action bridge remains framable.
+services:
+  - type: web
+    name: prairie-glass-ceramic
+    runtime: static
+    staticPublishPath: partner/prairie-glass-ceramic
+    buildCommand: ""
+    headers:
+      - path: /*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
