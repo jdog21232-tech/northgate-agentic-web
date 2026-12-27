@@ -1,5 +1,7 @@
 # Render Static Site blueprint for Prairie Glass & Ceramic (companion partner origin)
 # Deploy manually via Render dashboard when ready (Dec 30-31 milestone).
+# This file is not at the repo root: in Render, set Blueprint Path to partner/prairie-glass-ceramic/render.yaml.
+# No build step and no environment variables are needed.
 # Important: Do NOT add X-Frame-Options or frame-ancestors on /bridge/* so the action bridge remains framable.
 services:
   - type: web
