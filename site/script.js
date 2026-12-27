@@ -1,6 +1,41 @@
 // Page logic. The buttons, the form and the assistant all call the same methods on App.page.
 import { SiteData } from "./js/site-data.js";
 
+const THEME_STORAGE_KEY = "jg-theme";
+
+function applyTheme(doc, theme, persist) {
+  const mode = theme === "dark" ? "dark" : "light";
+  doc.documentElement.setAttribute("data-theme", mode);
+  if (persist) {
+    try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch { /* storage unavailable */ }
+  }
+  const btn = doc.getElementById("theme-toggle");
+  if (!btn) return;
+  const isDark = mode === "dark";
+  btn.setAttribute("aria-pressed", String(isDark));
+  btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  const icon = btn.querySelector(".theme-icon");
+  const label = btn.querySelector(".theme-label");
+  if (icon) icon.textContent = isDark ? "☀" : "☾";
+  if (label) label.textContent = isDark ? "Light" : "Dark";
+}
+
+function initThemeToggle(doc) {
+  if (!doc.documentElement) return;
+  const current = doc.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  applyTheme(doc, current, false);
+  doc.getElementById("theme-toggle")?.addEventListener("click", () => {
+    const next = doc.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(doc, next, true);
+  });
+  const mq = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  mq?.addEventListener?.("change", (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem(THEME_STORAGE_KEY); } catch { /* ignore */ }
+    if (saved !== "light" && saved !== "dark") applyTheme(doc, e.matches ? "dark" : "light", false);
+  });
+}
+
 export class App {
   static page = null;
   static TODAY = () => new Date(); // tests replace this hook
@@ -50,6 +85,36 @@ export class App {
     return { ok: true, receipt: this.request };
   }
 
+  /** Tomorrow's local date as YYYY-MM-DD, for the date input's min. */
+  static tomorrowISO(today = App.TODAY()) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  /** Live bundle progress text. The real rule is 10% off for 3 or more services. */
+  static bundleHint(count) {
+    const need = SiteData.BUNDLE_DISCOUNT.minServices;
+    if (count <= 0) return `Pick ${need} or more services for ${SiteData.BUNDLE_DISCOUNT.percent}% off.`;
+    if (count >= need) return `${SiteData.BUNDLE_DISCOUNT.percent}% multi-service bundle applied`;
+    const left = need - count;
+    return `Add ${left} more service${left === 1 ? "" : "s"} for ${SiteData.BUNDLE_DISCOUNT.percent}% off`;
+  }
+
+  static setResultStatus(node, kind) {
+    if (!node) return;
+    const base = (node.className || "").split(/\s+/).filter((c) => c && c !== "status-ok" && c !== "status-err");
+    if (kind === "ok") base.push("status-ok");
+    if (kind === "err") base.push("status-err");
+    node.className = base.join(" ");
+  }
+
+  static revealResult(node) {
+    if (!node) return;
+    node.setAttribute?.("tabindex", "-1");
+    try { node.focus?.({ preventScroll: true }); } catch { /* focus optional */ }
+    try { node.scrollIntoView?.({ block: "nearest" }); } catch { /* scroll optional */ }
+  }
+
   // --- DOM -------------------------------------------------------------------------
   render() {
     const d = this.doc; if (!d) return;
@@ -59,21 +124,34 @@ export class App {
       b.setAttribute("aria-pressed", String(this.selected.includes(s.id)));
       const p = el(`price-${s.id}`); if (p) p.textContent = `$${s.prices[this.size]}`;
     }
+    const sizeSelect = el("size"); if (sizeSelect && sizeSelect.value !== this.size) sizeSelect.value = this.size;
     const est = this.selected.length ? SiteData.estimate(this.selected, this.size) : null;
     el("estimate-lines").textContent = est ? est.lines.map((l) => `${l.name}: $${l.price}`).join("\n") : "Nothing selected yet.";
     el("estimate-total").textContent = est ? `$${est.total.toFixed(2)}${est.discount ? ` (bundle discount −$${est.discount.toFixed(2)})` : ""} · about ${est.minutes} min` : "$0";
     const r = el("request-result"); r.textContent = this.request ? `Request ${this.request.code} for ${this.request.date} at ${this.request.time}: ${this.request.status}` : "";
+    App.setResultStatus(r, this.request ? "ok" : "");
+    const clear = el("clear-selection");
+    if (clear) clear.disabled = this.selected.length === 0;
+    const hint = el("bundle-hint");
+    if (hint) hint.textContent = App.bundleHint(this.selected.length);
   }
 
   static boot() {
     const d = document; App.page = new App(d);
     const p = App.page;
+    initThemeToggle(d);
+    const dateInput = d.getElementById("date");
+    if (dateInput) dateInput.min = App.tomorrowISO();
+    d.getElementById("clear-selection")?.addEventListener("click", () => { if (p.selected.length) p.setSelection([], p.size); });
     for (const s of SiteData.CATALOG) d.getElementById(`svc-${s.id}`)?.addEventListener("click", () => p.toggle(s.id));
     d.getElementById("size")?.addEventListener("change", (e) => p.setSelection(p.selected, e.target.value));
     d.getElementById("booking-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const r = p.requestBooking({ customerName: d.getElementById("name").value, date: d.getElementById("date").value, time: d.getElementById("time").value, expectedVersion: p.version });
-      d.getElementById("request-result").textContent = r.ok ? `Request ${r.receipt.code} for ${r.receipt.date} at ${r.receipt.time}: ${r.receipt.status}` : r.reason;
+      const out = d.getElementById("request-result");
+      out.textContent = r.ok ? `Request ${r.receipt.code} for ${r.receipt.date} at ${r.receipt.time}: ${r.receipt.status}` : r.reason;
+      App.setResultStatus(out, r.ok ? "ok" : "err");
+      App.revealResult(out);
     });
     p.render();
   }

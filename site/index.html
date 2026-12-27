@@ -4,15 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Northgate Mobile Detailing (demo agentic website)</title>
-<meta name="description" content="Demo small-business site that runs its own AI assistant in your browser, on your own AI key. Built for the Open Agentic Web Challenge.">
+<meta name="description" content="Demo small-business site that runs its own AI assistant in your browser, on your own AI key. Built for the Open Agentic Web Challenge by JustGreen Technology.">
+<script>
+(function(){try{var s=localStorage.getItem("jg-theme");var d=s==="dark"||(s!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}})();
+</script>
 <link rel="stylesheet" href="styles.css">
 <link rel="agent-manifest" href="agent-manifest.json">
 <script type="module" src="script.js"></script>
 <script type="module" src="site.js"></script>
+<script type="module" src="guided-demo.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="#top" id="top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2c4 6 8 9.5 8 14a8 8 0 0 1-16 0c0-4.500 4-8 8-14z" fill="currentColor"/><path d="M10 17a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Northgate</a>
-<nav aria-label="Sections"><a href="#services">Services</a><a href="#book">Book</a><a href="#assistant">Ask the assistant</a></nav></header>
+<header class="top">
+  <a class="brand" href="#top" id="top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2c4 6 8 9.5 8 14a8 8 0 0 1-16 0c0-4.500 4-8 8-14z" fill="currentColor"/><path d="M10 17a4 4 0 0 0 4 4" stroke="var(--brand-mark-shine,#fff)" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Northgate</a>
+  <div class="top-controls">
+    <nav aria-label="Sections"><a href="#services">Services</a><a href="#book">Book</a><a href="#assistant">Ask the assistant</a></nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
+  </div>
+</header>
 <main>
 <section class="hero">
   <p class="tag">Demo business · fictional town</p>
@@ -39,13 +48,17 @@
   <h2 id="book-h">Your estimate</h2>
   <pre id="estimate-lines" class="lines">Nothing selected yet.</pre>
   <p id="estimate-total" class="total">$0</p>
+  <div class="estimate-tools">
+    <p id="bundle-hint" class="bundle-hint">Pick 3 or more services for 10% off.</p>
+    <button id="clear-selection" class="btn ghost clear-selection" type="button" disabled>Clear selection</button>
+  </div>
   <form id="booking-form" autocomplete="off">
     <label>Name <input id="name" required maxlength="80"></label>
     <label>Date <input id="date" type="date" required></label>
     <label>Start time <input id="time" type="time" required value="10:00"></label>
     <button class="btn" type="submit">Request booking (demo)</button>
   </form>
-  <p id="request-result" role="status"></p>
+  <p id="request-result" role="status" tabindex="-1"></p>
   <p class="fine" id="contact">Demo only: nothing is charged and the request is not sent to any business. Contact: hello@justgreentechnology.com</p>
 </section>
 
@@ -54,6 +67,26 @@
   <p>One agent, published as an agent-network JSON file, answers from this page's real data, fills your estimate and records a demo booking request. It runs in this tab.</p>
   <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens. Your key is saved only in this browser (this site's origin); remove it with <em>Delete setup</em> in AI model settings, and use a key with a low spending limit.</p>
   <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <section id="guided-demo" class="guided-demo" aria-labelledby="guided-demo-title">
+    <div class="guided-head">
+      <h3 id="guided-demo-title">Guided demo (scripted, no key needed)</h3>
+      <span class="replay-pill">Scripted replay</span>
+    </div>
+    <p class="guided-note">A scripted walkthrough of the four sample questions. It runs this page's real actions and opens the real confirmation dialog. It is not a live model answer, and it needs no key, no server and no paid service.</p>
+    <ol class="guided-steps" aria-label="Guided demo steps">
+      <li id="guided-step-1" data-state="current" aria-current="step">1. Catalog read</li>
+      <li id="guided-step-2" data-state="todo">2. Live page change</li>
+      <li id="guided-step-3" data-state="todo">3. Booking with confirmation</li>
+      <li id="guided-step-4" data-state="todo">4. Honest refusal</li>
+    </ol>
+    <div class="guided-controls">
+      <button id="guided-watch" class="btn" type="button">Watch a guided run - no key needed</button>
+      <button id="guided-next" class="btn ghost" type="button">Next step</button>
+      <button id="guided-reset" class="btn ghost" type="button">Reset</button>
+    </div>
+    <p id="guided-progress" class="guided-progress">Next: step 1 of 4</p>
+    <div id="guided-log" class="guided-log" role="log" aria-live="polite" aria-label="Guided demo transcript"></div>
+  </section>
   <div id="agent-app">
     <div data-ns-slot="header"></div>
     <div class="assistant-panels">
@@ -64,6 +97,6 @@
   </div>
 </section>
 </main>
-<footer><p>Open source (Apache-2.0): <a href="https://github.com/jdog21232-tech/northgate-agentic-web">source repository</a>. Agent network: <a href="northgate_detailing.network.json">network JSON</a> · <a href="agent-manifest.json">manifest</a> · <a href="https://github.com/jdog21232-tech/northgate-agentic-web/tree/main/site/runtime">runtime</a>. Built for the Open Agentic Web Challenge.</p></footer>
+<footer><p>Built by JustGreen Technology for the Open Agentic Web Challenge. Open source (Apache-2.0): <a href="https://github.com/jdog21232-tech/northgate-agentic-web">source repository</a>. Agent network: <a href="northgate_detailing.network.json">network JSON</a> · <a href="agent-manifest.json">manifest</a> · <a href="https://github.com/jdog21232-tech/northgate-agentic-web/tree/main/site/runtime">runtime</a>.</p></footer>
 </body>
 </html>

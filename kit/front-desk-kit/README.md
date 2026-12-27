@@ -27,4 +27,4 @@ It is the pattern behind the Northgate Mobile Detailing demo in this repository,
 ## Credits and licence
 Apache-2.0, like the repository. The agent runtime, network format and site tooling this kit plugs into are
 [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (Apache-2.0); this kit does not include them.
-Written by JustGreen Technology with help from Claude Code.
+Written by JustGreen Technology.

@@ -58,3 +58,38 @@ test("video script ends before 1:55 when present (A-M3)", async () => {
   const ends = [...s.matchAll(/\| \d:\d\d-(\d):(\d\d) \|/g)].map((m) => +m[1] * 60 + +m[2]);
   assert.ok(Math.max(...ends) <= 115, `last segment ends at ${Math.max(...ends)}s`);
 });
+
+test("dark mode tokens and assistant accent colours meet WCAG AA 4.5:1", async () => {
+  const css = await read("styles.css");
+  const darkBlock = css.match(/[data-theme="dark"]{([^}]+)}/)?.[1] || "";
+  assert.ok(darkBlock.length > 0, "styles.css has a dark token block");
+  const tok = (block, name) => block.match(new RegExp(name + ":(#[0-9a-f]{6})", "i"))?.[1];
+  const paper = tok(darkBlock, "--paper"), card = tok(darkBlock, "--card"), ink = tok(darkBlock, "--ink");
+  const muted = tok(darkBlock, "--ink-muted"), green = tok(darkBlock, "--green"), btn = tok(darkBlock, "--green-btn"), amber = tok(darkBlock, "--amber");
+  for (const [label, a, b] of [
+    ["dark ink on paper", ink, paper],
+    ["dark ink on card", ink, card],
+    ["dark muted on paper", muted, paper],
+    ["dark muted on card", muted, card],
+    ["dark green on paper", green, paper],
+    ["dark green on card", green, card],
+    ["dark white on green-btn", "#ffffff", btn],
+    ["dark amber on paper", amber, paper],
+  ]) {
+    assert.ok(a && b, label + " tokens exist");
+    assert.ok(ratio(a, b) >= 4.5, label + " contrast " + ratio(a, b).toFixed(2));
+  }
+  const nsDark = css.match(/\[data-theme="dark"\] #agent-app\{([^}]+)\}/)?.[1] || "";
+  assert.ok(nsDark.length > 0, "styles.css has a dark #agent-app token block");
+  assert.ok(ratio("#ffffff", tok(nsDark, "--ns-primary")) >= 4.5, "dark --ns-primary with white text");
+  assert.ok(ratio("#ffffff", tok(nsDark, "--ns-accent")) >= 4.5, "dark --ns-accent with white text");
+});
+
+test("theme toggle is accessible and styles avoid off-brand blue or magenta", async () => {
+  const html = await read("index.html"), css = await read("styles.css");
+  assert.match(html, /id="theme-toggle"[^>]*aria-label=/);
+  assert.match(html, /id="theme-toggle"[^>]*aria-pressed=/);
+  assert.match(html, /jg-theme/);
+  assert.ok(!/#2563eb|magenta|fuchsia|#ff00ff|#d946ef|#ec4899|#a855f7|#9333ea|#c026d3/i.test(css), "no off-brand blue or magenta in styles.css");
+});
+
