@@ -18,12 +18,13 @@ site/tests/                                             43 offline tests, script
 partner/prairie-glass-ceramic/                          companion site on a second origin: own network, bridge, runtime copy, render.yaml (4 tests)
 tools/ templates/                                       upstream build and serve scripts (check_partner imports point at site/runtime); serve_two_sites.mjs is ours
 kit/front-desk-kit/                                     our reusable 3-file pattern for any small-business site (8 tests)
+scripts/set-partner-url.mjs                             one command to point Northgate at the partner's address (9 tests)
 ```
 ## Run (no keys needed to look around)
 Needs Node 22 or newer. There are no dependencies, so there is nothing to install.
 ```bash
 npm run build && npm run check   # rebuild and verify the published files of both sites
-npm test                          # 55 offline tests: 43 site, 8 kit, 4 partner
+npm test                          # 64 offline tests: 43 site, 8 kit, 4 partner, 9 script
 npm run serve                     # Northgate only: http://127.0.0.1:8091
 npm run serve:both                # Northgate on :8091 and the partner on :8092 (two origins)
 ```
@@ -33,6 +34,12 @@ To chat, open **AI model settings** on the page and use your own key (Otari, Ope
 GitHub Pages serves `site/` (deployed by the workflow in `.github/workflows/pages.yml`). Pages sends permissive CORS, which other sites need. After deploy run `node tools/check_partner.mjs https://jdog21232-tech.github.io/northgate-agentic-web/northgate_detailing` (no `--origin`).
 
 The partner site deploys as a Render static site from `partner/prairie-glass-ceramic/render.yaml` (set Render's Blueprint Path to that file). It has no build step and needs no environment variables. The Northgate network calls only the partner origin listed in `allowed_peers` in `site/agent-manifest.json`.
+
+The repo ships with the partner at its local address, `http://127.0.0.1:8092`. Once the partner is hosted, point Northgate at it with one command, which changes every reference, rebuilds, and prints each line it touched (add `--dry-run` to preview):
+```bash
+npm run set-partner-url -- --url https://<partner-host>
+npm test && npm run check
+```
 
 ## Known limits (from upstream)
 Static hosting only; the network JSON is public; `write` actions run without a dialog (ours only change the visible selection); the LLM provider must allow browser CORS. Live LLM behaviour is not covered by the offline tests.
