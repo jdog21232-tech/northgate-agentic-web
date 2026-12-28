@@ -1,5 +1,6 @@
 // Page-local actions for Prairie Glass & Ceramic, built from kit/front-desk-kit/site-actions.js.
 // Kept self-contained inside the partner folder so static hosting (Render) serves every import.
+import { PartnerApp } from "./script.js";
 export function createActions(desk) {
   return [
     {
@@ -39,8 +40,11 @@ export function createActions(desk) {
   ];
 }
 
-export function registerActions(actions, desk) {
+// The runtime calls registerActions(actions) with no desk (runtime/action-transport.js),
+// so the desk comes from the page itself, as Site 1's site-actions.js uses App.page.
+export function registerActions(actions, desk = PartnerApp.desk) {
+  if (!desk) throw new Error("Prairie Glass & Ceramic desk is not ready.");
   for (const action of createActions(desk)) {
-    actions.register({ ...action, availability: "local" });
+    actions.register({ ...action, availability: "local-only" });
   }
 }
