@@ -8,8 +8,8 @@
 
 ## Vehicle photos
 
-Hosted in `site/img/` and `partner/prairie-glass-ceramic/img/`. Cropped to a 16:9 frame, converted to WebP, and stripped of metadata. The hatchback photo was slightly brightened. CC0 1.0 does not require attribution; credits are provided for reference.
+Hosted in `site/img/` and `partner/prairie-glass-ceramic/img/`. Cropped to a 16:9 frame, converted to WebP, and stripped of metadata. CC0 1.0 does not require attribution; credits are provided for reference.
 
-- `vehicle-small.webp`: white hatchback, front three-quarter view. "18 Mazda 3 Hatchback Grand Touring" by HJUdall. Source: https://commons.wikimedia.org/wiki/File:18_Mazda_3_Hatchback_Grand_Touring.jpg . License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .
-- `vehicle-medium.webp`: silver sedan, front three-quarter view. "20 Toyota Corolla SE" by HJUdall. Source: https://commons.wikimedia.org/wiki/File:20_Toyota_Corolla_SE.jpg . License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .
-- `vehicle-large.webp`: gray full-size SUV, front three-quarter view. "20 Kia Telluride EX" by HJUdall. Source: https://commons.wikimedia.org/wiki/File:20_Kia_Telluride_EX.jpg . License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .
+- `vehicle-small.webp`: orange hatchback, front three-quarter view. "18 Chevrolet Sonic Hatchback LT" by HJUdall. Source: https://commons.wikimedia.org/wiki/File:18_Chevrolet_Sonic_Hatchback_LT.jpg . License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .
+- `vehicle-medium.webp`: gray compact SUV, front three-quarter view. "20 Chevrolet Equinox LT" by HJUdall. Source: https://commons.wikimedia.org/wiki/File:20_Chevrolet_Equinox_LT.jpg . License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .
+- `vehicle-large.webp`: silver full-size SUV, front three-quarter view. "23 Chevrolet Suburban LT" by HJUdall. Source: https://commons.wikimedia.org/wiki/File:23_Chevrolet_Suburban_LT.jpg . License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .
