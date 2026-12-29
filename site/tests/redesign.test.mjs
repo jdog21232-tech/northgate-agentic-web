@@ -16,7 +16,7 @@ for (const [label, htmlPath, cssPath] of [
     assert.match(html, /id="size"/);
     for (const size of ["small", "medium", "large"]) {
       assert.match(html, new RegExp('id="size-' + size + '"[^>]*type="radio"|type="radio"[^>]*id="size-' + size + '"'));
-      assert.match(html, new RegExp('img/vehicle-' + size + '\\.webp'));
+      assert.match(html, new RegExp(label === "Prairie" ? 'img/glass-' + size + '-1\\.webp' : 'img/vehicle-' + size + '\\.webp'));
     }
     assert.match(html, /<fieldset class="size-cards">/);
   });
@@ -74,8 +74,12 @@ for (const [label, path] of [["Northgate", "../index.html"], ["Prairie", "../../
     const html = await read(path);
     const footer = html.slice(html.indexOf("<footer>"), html.indexOf("</footer>"));
     assert.match(footer, /<details class="photo-credits">\s*<summary>Photo credits<\/summary>/);
-    assert.equal((footer.match(/https:\/\/commons\.wikimedia\.org\/wiki\/File:/g) || []).length, 3);
-    assert.equal((footer.match(/https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\//g) || []).length, 3);
+    if (label === "Prairie") {
+      assert.equal((footer.slice(footer.indexOf('<details class="photo-credits">')).match(/<li>/g) || []).length, 9);
+    } else {
+      assert.equal((footer.match(/https:\/\/commons\.wikimedia\.org\/wiki\/File:/g) || []).length, 3);
+      assert.equal((footer.match(/https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\//g) || []).length, 3);
+    }
     assert.ok(!html.includes("CREDITS.md"));
     const assistant = html.slice(html.indexOf('id="agent-app"'), html.indexOf("</main>"));
     assert.match(assistant, /<details class="assistant-settings">/);

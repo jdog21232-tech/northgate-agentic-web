@@ -12,6 +12,7 @@
 <link rel="agent-manifest" href="agent-manifest.json">
 <script type="module" src="script.js"></script>
 <script type="module" src="site.js"></script>
+<script type="module" src="gallery.js"></script>
 </head>
 <body>
 <header class="top">
@@ -37,27 +38,60 @@
         <legend>Vehicle size</legend>
         <input type="hidden" id="size" value="medium">
         <div class="size-grid">
-          <label class="size-card" for="size-small">
-            <input id="size-small" type="radio" name="vehicle-size" value="small">
-            <img src="img/vehicle-small.webp" width="800" height="450" alt="Orange hatchback seen from the front three-quarter angle" loading="lazy" decoding="async">
-            <span class="size-name">Small</span>
-            <span class="size-desc">Coupe or hatchback</span>
-            <span class="size-state" aria-hidden="true"></span>
-          </label>
-          <label class="size-card" for="size-medium">
-            <input id="size-medium" type="radio" name="vehicle-size" value="medium" checked>
-            <img src="img/vehicle-medium.webp" width="800" height="450" alt="Gray compact SUV seen from the front three-quarter angle" loading="lazy" decoding="async">
-            <span class="size-name">Medium</span>
-            <span class="size-desc">Sedan or small SUV</span>
-            <span class="size-state" aria-hidden="true"></span>
-          </label>
-          <label class="size-card" for="size-large">
-            <input id="size-large" type="radio" name="vehicle-size" value="large">
-            <img src="img/vehicle-large.webp" width="800" height="450" alt="Silver full-size SUV seen from the front three-quarter angle" loading="lazy" decoding="async">
-            <span class="size-name">Large</span>
-            <span class="size-desc">Truck, full SUV or van</span>
-            <span class="size-state" aria-hidden="true"></span>
-          </label>
+          <div class="size-card">
+            <input id="size-small" type="radio" name="vehicle-size" value="small" aria-labelledby="size-small-name size-small-desc">
+            <div class="glass-gallery" data-gallery role="group" aria-roledescription="carousel" aria-label="Small vehicle glass photos">
+              <div class="gallery-stage" id="gallery-small">
+                <img class="gallery-slide is-active" src="img/glass-small-1.webp" width="800" height="450" alt="Windshield and side windows of an orange Chevrolet Spark hatchback" aria-hidden="false" loading="lazy" decoding="async" draggable="false">
+                <img class="gallery-slide" src="img/glass-small-2.webp" width="800" height="450" alt="Close-up of a small chip in a car windshield" aria-hidden="true" loading="lazy" decoding="async" draggable="false">
+                <img class="gallery-slide" src="img/glass-small-3.webp" width="800" height="450" alt="Close-up of individual water droplets beading on a windshield" aria-hidden="true" loading="lazy" decoding="async" draggable="false">
+              </div>
+              <div class="gallery-controls">
+                <button class="gallery-prev" type="button" aria-label="Previous photo for small vehicles" aria-controls="gallery-small"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg></button>
+                <span class="gallery-count" role="status" aria-live="polite" aria-atomic="true">1 of 3</span>
+                <button class="gallery-next" type="button" aria-label="Next photo for small vehicles" aria-controls="gallery-small"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"></path></svg></button>
+              </div>
+            </div>
+            <label class="size-name" id="size-small-name" for="size-small">Small</label>
+            <label class="size-desc" id="size-small-desc" for="size-small">Coupe or hatchback</label>
+            <label class="size-state" for="size-small" aria-hidden="true"></label>
+          </div>
+          <div class="size-card">
+            <input id="size-medium" type="radio" name="vehicle-size" value="medium" checked aria-labelledby="size-medium-name size-medium-desc">
+            <div class="glass-gallery" data-gallery role="group" aria-roledescription="carousel" aria-label="Medium vehicle glass photos">
+              <div class="gallery-stage" id="gallery-medium">
+                <img class="gallery-slide is-active" src="img/glass-medium-1.webp" width="800" height="450" alt="Rain-covered windshield and side window of a blue Ford Escape compact SUV" aria-hidden="false" loading="lazy" decoding="async" draggable="false">
+                <img class="gallery-slide" src="img/glass-medium-2.webp" width="800" height="450" alt="Close-up of an impact point with cracks spreading across a windshield" aria-hidden="true" loading="lazy" decoding="async" draggable="false">
+                <img class="gallery-slide" src="img/glass-medium-3.webp" width="800" height="450" alt="Raindrops on a windshield with blue sky and trees beyond" aria-hidden="true" loading="lazy" decoding="async" draggable="false">
+              </div>
+              <div class="gallery-controls">
+                <button class="gallery-prev" type="button" aria-label="Previous photo for medium vehicles" aria-controls="gallery-medium"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg></button>
+                <span class="gallery-count" role="status" aria-live="polite" aria-atomic="true">1 of 3</span>
+                <button class="gallery-next" type="button" aria-label="Next photo for medium vehicles" aria-controls="gallery-medium"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"></path></svg></button>
+              </div>
+            </div>
+            <label class="size-name" id="size-medium-name" for="size-medium">Medium</label>
+            <label class="size-desc" id="size-medium-desc" for="size-medium">Sedan or small SUV</label>
+            <label class="size-state" for="size-medium" aria-hidden="true"></label>
+          </div>
+          <div class="size-card">
+            <input id="size-large" type="radio" name="vehicle-size" value="large" aria-labelledby="size-large-name size-large-desc">
+            <div class="glass-gallery" data-gallery role="group" aria-roledescription="carousel" aria-label="Large vehicle glass photos">
+              <div class="gallery-stage" id="gallery-large">
+                <img class="gallery-slide is-active" src="img/glass-large-1.webp" width="800" height="450" alt="Windshield of a black Ford Expedition full-size SUV" aria-hidden="false" loading="lazy" decoding="async" draggable="false">
+                <img class="gallery-slide" src="img/glass-large-2.webp" width="800" height="450" alt="Large impact crack in the windshield of a service truck" aria-hidden="true" loading="lazy" decoding="async" draggable="false">
+                <img class="gallery-slide" src="img/glass-large-3.webp" width="800" height="450" alt="White SUV with dark tinted side windows and windshield" aria-hidden="true" loading="lazy" decoding="async" draggable="false">
+              </div>
+              <div class="gallery-controls">
+                <button class="gallery-prev" type="button" aria-label="Previous photo for large vehicles" aria-controls="gallery-large"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg></button>
+                <span class="gallery-count" role="status" aria-live="polite" aria-atomic="true">1 of 3</span>
+                <button class="gallery-next" type="button" aria-label="Next photo for large vehicles" aria-controls="gallery-large"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"></path></svg></button>
+              </div>
+            </div>
+            <label class="size-name" id="size-large-name" for="size-large">Large</label>
+            <label class="size-desc" id="size-large-desc" for="size-large">Truck, full SUV or van</label>
+            <label class="size-state" for="size-large" aria-hidden="true"></label>
+          </div>
         </div>
       </fieldset>
       <ul class="svc-list">
@@ -111,9 +145,15 @@
 <footer><p>Built by JustGreen Technology for the Open Agentic Web Challenge. Open source (Apache-2.0): <a href="https://github.com/jdog21232-tech/northgate-agentic-web">source repository</a>. Agent network: <a href="prairie_glass.network.json">network JSON</a> · <a href="agent-manifest.json">manifest</a>.</p><details class="photo-credits">
   <summary>Photo credits</summary>
   <ul>
-    <li>Orange hatchback: <a href="https://commons.wikimedia.org/wiki/File:18_Chevrolet_Sonic_Hatchback_LT.jpg">18 Chevrolet Sonic Hatchback LT</a> by HJUdall, via Wikimedia Commons. License: <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Cropped and compressed.</li>
-    <li>Gray compact SUV: <a href="https://commons.wikimedia.org/wiki/File:20_Chevrolet_Equinox_LT.jpg">20 Chevrolet Equinox LT</a> by HJUdall, via Wikimedia Commons. License: <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Cropped and compressed.</li>
-    <li>Silver full-size SUV: <a href="https://commons.wikimedia.org/wiki/File:23_Chevrolet_Suburban_LT.jpg">23 Chevrolet Suburban LT</a> by HJUdall, via Wikimedia Commons. License: <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Cropped and compressed.</li>
+    <li>Small: Chevrolet Spark windshield: <a href="https://commons.wikimedia.org/wiki/File:2019_Chevrolet_Spark_LS_(M400_facelift),_front_3.2.20.jpg">2019 Chevrolet Spark LS (M400 facelift), front 3.2.20</a> by Kevauto, via Wikimedia Commons. License: <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>. Cropped and compressed. The cropped image is shared under the same license.</li>
+    <li>Small: windshield chip: <a href="https://www.flickr.com/photos/37176760@N06/4099051382">Windshield Chip</a> by jronaldlee, via Flickr. License: <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and compressed.</li>
+    <li>Small: water droplets on windshield glass: <a href="https://www.flickr.com/photos/47666027@N00/3261849274">windshield water texture</a> by dotlizard, via Flickr. License: <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and compressed.</li>
+    <li>Medium: Ford Escape windshield: <a href="https://commons.wikimedia.org/wiki/File:2020_Ford_Escape_SEL_EcoBoost_AWD,_front_11.22.19.jpg">2020 Ford Escape SEL EcoBoost AWD, front 11.22.19</a> by Kevauto, via Wikimedia Commons. License: <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>. Cropped and compressed. The cropped image is shared under the same license.</li>
+    <li>Medium: cracked windshield: <a href="https://commons.wikimedia.org/wiki/File:A_cracked_windshield.jpg">A cracked windshield</a> by B.H. Dhiaeddine, via Wikimedia Commons. License: <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>. Cropped and compressed. The cropped image is shared under the same license.</li>
+    <li>Medium: raindrops on windshield glass: <a href="https://commons.wikimedia.org/wiki/File:Raindrops_on_my_windshield.jpg">Raindrops on my windshield</a> by Patiala.singh, via Wikimedia Commons. License: <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>. Cropped and compressed. The cropped image is shared under the same license.</li>
+    <li>Large: Ford Expedition windshield: <a href="https://commons.wikimedia.org/wiki/File:2018_Ford_Expedition_XLT,_front_7.17.19.jpg">2018 Ford Expedition XLT, front 7.17.19</a> by Kevauto, via Wikimedia Commons. License: <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>. Cropped and compressed. The cropped image is shared under the same license.</li>
+    <li>Large: damaged truck windshield: <a href="https://commons.wikimedia.org/wiki/File:FEMA_-_44376_-_truck_windshield_with_hail_damage_in_OK.jpg">FEMA - 44376 - truck windshield with hail damage in OK</a> by Win Henderson, via Wikimedia Commons. License: Public domain. Cropped and compressed.</li>
+    <li>Large: tinted SUV windows: <a href="https://commons.wikimedia.org/wiki/File:White_SUV_with_ceramic_window_tint_20%25_ceramic_tint.jpg">White SUV with ceramic window tint 20% ceramic tint</a> by Dimosca, via Wikimedia Commons. License: <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>. Cropped and compressed. The cropped image is shared under the same license.</li>
   </ul>
 </details>
 </footer>
