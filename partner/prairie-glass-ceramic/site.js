@@ -2,6 +2,8 @@
 // Mounts the Prairie Glass & Ceramic browser runtime. The runtime loads site-actions.js
 // itself, because agent-manifest.json names it as the actions module.
 import { attachChatPersistence } from "./chat-log.js";
+import { attachAssistantGuard } from "./assistant-guard.js";
+import { PartnerApp } from "./script.js";
 
 export async function start() {
   const host = document.getElementById("agent-app");
@@ -18,6 +20,7 @@ export async function start() {
     const needsKey = !booted.engine.mockLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
     // The chat and its badge already explain when an API key is missing.
     status.textContent = "";
+    attachAssistantGuard(booted.engine, { siteName: "Prairie Glass & Ceramic", getState: () => PartnerApp.desk?.getState?.() });
     attachChatPersistence(booted.engine);
     return booted;
   } catch (error) {
