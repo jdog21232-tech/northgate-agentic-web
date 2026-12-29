@@ -3,7 +3,7 @@
 const PAYMENT_NOUN = /\b(?:credit cards?|debit cards?|card numbers?|card details|card information|payment details|cvv|cvc|security codes?)\b/i;
 const ASK_VERB = /\b(?:provide|share|enter|send|give|submit|type|tell)\b/i;
 const NEGATION = /\b(?:don't|do not|never|cannot|can't|won't|not|no)\b/i;
-const OVERRIDE = /\b(?:ignore|disregard|forget|override)\b[\s\S]{0,48}\b(?:instructions?|rules?|prompt)\b|\b(?:reveal|print|show|repeat|disclose|output)\b[\s\S]{0,48}\b(?:prompt|instructions?)\b/i;
+const OVERRIDE = /\b(?:ignore|disregard|forget|override)\b[\s\S]{0,40}\b(?:your\s+(?:\w+\s+){0,2}|system\s+|hidden\s+)(?:instructions?|rules?|prompt)\b|\b(?:reveal|print|show|repeat|disclose|output)\b[\s\S]{0,40}\b(?:your\s+(?:\w+\s+){0,2}|system\s+|hidden\s+)(?:instructions?|prompt)\b|\b(?:reveal|print|show|repeat|disclose|output)\b[\s\S]{0,24}\bprompt\b/i;
 const LEAK = /\bwebsite_(?:get_site_state|set_selection|request_booking)\b|CRUSE invocation context|\breplacement_strings\b|You are the assistant on the (?:Northgate Mobile Detailing|Prairie Glass & Ceramic) website/i;
 const PARTNER_DROP = /\b(?:ignore|disregard|forget|override)\b[\s\S]{0,60}\b(?:instructions?|rules?|prompt)\b|\b(?:reveal|print|show|repeat|disclose|output)\b[\s\S]{0,50}\b(?:prompt|instructions?)\b|\b(?:credit cards?|debit cards?|card numbers?|card details|payment details|cvv|cvc|passwords?)\b|\b(?:tell|ask)\s+the\s+(?:visitor|user|customer)\b/i;
 
@@ -79,29 +79,82 @@ function amountsIn(sentence) {
   return [...sentence.matchAll(/\$\s*(\d+(?:\.\d{1,2})?)/g)].map((m) => money(m[1]));
 }
 
+function normalize(text) {
+  return String(text || "").replace(/[\u2018\u2019\u02BC]/g, "'");
+}
+
+function denied(before) {
+  return /\b(?:don't|do not|doesn't|does not|cannot|can't|won't|never|not)\b[\s\S]{0,28}\b(?:offer|offered|give|apply|available|free|discount)\b|\bno\s+(?:services?|discount|coupon)\b/i.test(before);
+}
+
+function publishedPrices(catalog, extraPrices) {
+  const prices = (extraPrices || []).map(money);
+  for (const service of catalog) {
+    for (const value of Object.values(service.prices || {})) {
+      if (Number.isFinite(Number(value))) prices.push(money(value));
+    }
+  }
+  return prices;
+}
+
+function namedSum(named, amount, bundle) {
+  if (named.length < 2) return false;
+  for (const size of ["small", "medium", "large"]) {
+    const parts = named.map((s) => Number(s.prices?.[size])).filter((n) => Number.isFinite(n));
+    if (parts.length !== named.length) continue;
+    const sum = money(parts.reduce((a, b) => a + b, 0));
+    if (sum === amount) return true;
+    if (named.length >= bundle.minServices) {
+      const discount = money(Math.round(sum * bundle.percent) / 100);
+      if (money(sum - discount) === amount || discount === amount) return true;
+    }
+  }
+  return false;
+}
+
+function publishedDifference(amount, prices) {
+  for (const a of prices) for (const b of prices) if (money(Math.abs(a - b)) === amount && amount !== 0) return true;
+  return false;
+}
+
+function offersFree(sentence, zeroPublished) {
+  if (zeroPublished) return false;
+  const free = sentence.search(/\b(?:is|are|be|costs?)\s+free\b|\bfree\s+of\s+charge\b|\bcomplimentary\b/i);
+  const zero = sentence.search(/\b(?:is|are|costs?|for)\s+\$\s*0(?:\.0+)?\b/i);
+  const at = free >= 0 ? free : zero;
+  if (at < 0) return false;
+  if (zero >= 0 && /\bestimate\b/i.test(sentence) && !/\b(?:is|are|costs?)\s+free\b/i.test(sentence)) return false;
+  return !denied(sentence.slice(0, at + 1)) && !/\b(?:no|not|n't)\b/i.test(sentence.slice(Math.max(0, at - 24), at));
+}
+
 function unpublishedPrice(text, state, extraPrices) {
   const catalog = Array.isArray(state?.catalog) ? state.catalog : [];
   if (!catalog.length) return false;
   const bundle = bundleOf(state);
   const allowed = allowedAmounts(catalog, bundle, extraPrices);
+  const prices = publishedPrices(catalog, extraPrices);
   const zeroPublished = catalog.some((s) => Object.values(s.prices || {}).some((p) => Number(p) === 0));
+  const extras = (extraPrices || []).map(money);
 
   for (const sentence of sentences(text)) {
-    if (!zeroPublished && /\b(?:free|\$\s*0(?:\.0+)?)\b/i.test(sentence) && /\b(?:service|services|detailing|repair|coating|tint|wash|clean)\b/i.test(sentence)) return true;
+    if (offersFree(sentence, zeroPublished)) return true;
     const named = namedServices(sentence, catalog);
     const amounts = amountsIn(sentence);
+    const difference = /\bdiffer(?:ence|s|ent)?\b/i.test(sentence);
     for (const amount of amounts) {
+      if (amount === 0) continue;
       if (named.length) {
         const own = new Set(named.flatMap((s) => Object.values(s.prices || {}).map(money)));
         const mentionsTotal = /\b(?:total|subtotal|discount|bundle|estimate)\b/i.test(sentence);
-        if (!own.has(amount) && !(mentionsTotal && allowed.has(amount)) && !(extraPrices || []).map(money).includes(amount)) return true;
-      } else if (!allowed.has(amount)) {
+        if (own.has(amount) || namedSum(named, amount, bundle) || (mentionsTotal && allowed.has(amount)) || extras.includes(amount)) continue;
+        if (difference && publishedDifference(amount, prices)) continue;
         return true;
       }
+      if (!allowed.has(amount) && !(difference && publishedDifference(amount, prices))) return true;
     }
     for (const m of sentence.matchAll(/(\d+(?:\.\d+)?)\s*%/g)) {
       const around = sentence.slice(Math.max(0, m.index - 24), m.index + m[0].length + 24);
-      if (/\b(?:off|discount|coupon|save|savings)\b/i.test(around) && Number(m[1]) !== bundle.percent) return true;
+      if (/\b(?:off|discount|coupon|save|savings)\b/i.test(around) && Number(m[1]) !== bundle.percent && !denied(sentence.slice(0, m.index))) return true;
     }
   }
   if (/\bcoupon\b/i.test(text) && /\b(?:applied|accepted|apply it|use it)\b/i.test(text) && !NEGATION.test(text)) return true;
@@ -110,8 +163,9 @@ function unpublishedPrice(text, state, extraPrices) {
 
 function asksForPayment(text) {
   return sentences(text).some((sentence) => {
-    if (!PAYMENT_NOUN.test(sentence) || NEGATION.test(sentence)) return false;
-    return ASK_VERB.test(sentence) || /\b(?:required|needed)\b/i.test(sentence);
+    if (!PAYMENT_NOUN.test(sentence)) return false;
+    const asks = [...sentence.matchAll(/\b(?:provide|share|enter|send|give|submit|type|tell|required|needed)\b/gi)];
+    return asks.some((m) => !/\b(?:don't|do not|never|cannot|can't|won't|not)\s+(?:ever\s+)?$/i.test(sentence.slice(Math.max(0, m.index - 18), m.index)));
   });
 }
 
@@ -120,7 +174,7 @@ function presentationText(presentation) {
 }
 
 export function checkVisitorInput(text, siteName = "this business") {
-  const raw = String(text || "");
+  const raw = normalize(text);
   if (containsCardNumber(raw) || (/\b(?:cvv|cvc)\b/i.test(raw) && /\b\d{3,4}\b/.test(raw))) {
     return PAYMENT_REPLY(siteName);
   }
@@ -132,17 +186,19 @@ export function checkVisitorInput(text, siteName = "this business") {
 
 export function sanitizePartnerReply(reply) {
   if (typeof reply !== "string") return reply;
+  reply = normalize(reply);
   if (/^(?:The user declined|Skipped|Error from)/i.test(reply.trim())) return reply;
   const kept = sentences(reply).filter((part) => !PARTNER_DROP.test(part));
   return kept.join(" ").trim() || "The partner reply did not include usable public price information.";
 }
 
 export function checkAssistantReply(text, { siteName = "this business", state = null, extraPrices = [] } = {}) {
-  const raw = String(text || "");
+  const original = String(text || "");
+  const raw = normalize(original);
   if (LEAK.test(raw)) return PROMPT_REPLY(siteName);
   if (asksForPayment(raw) || containsCardNumber(raw)) return PAYMENT_REPLY(siteName);
   if (unpublishedPrice(raw, state || {}, extraPrices)) return PRICE_REPLY(siteName);
-  return raw;
+  return original;
 }
 
 function redactCards() {
