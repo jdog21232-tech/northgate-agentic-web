@@ -24,7 +24,7 @@ scripts/set-partner-url.mjs                             one command to point Nor
 Needs Node 22 or newer. There are no dependencies, so there is nothing to install.
 ```bash
 npm run build && npm run check   # rebuild and verify the published files of both sites
-npm test                          # 64 offline tests: 43 site, 8 kit, 4 partner, 9 script
+npm test                          # 68 offline tests: 43 site, 8 kit, 6 partner, 11 script
 npm run serve                     # Northgate only: http://127.0.0.1:8091
 npm run serve:both                # Northgate on :8091 and the partner on :8092 (two origins)
 ```
@@ -43,3 +43,9 @@ npm test && npm run check
 
 ## Known limits (from upstream)
 Static hosting only; the network JSON is public; `write` actions run without a dialog (ours only change the visible selection); the LLM provider must allow browser CORS. Live LLM behaviour is not covered by the offline tests.
+
+## Authorship and review
+
+JustGreen Technology wrote this project with help from Claude Code. The browser runtime under `site/runtime/` and `partner/prairie-glass-ceramic/runtime/` is upstream code from cognizant-ai-labs/agentic-web, copied as credited in CREDITS.md.
+
+Reviewed by Grok, December 28, 2026.
