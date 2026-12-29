@@ -18,7 +18,7 @@
 <header class="top">
   <a class="brand" href="#top" id="top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2c4 6 8 9.5 8 14a8 8 0 0 1-16 0c0-4.500 4-8 8-14z" fill="currentColor"/><path d="M10 17a4 4 0 0 0 4 4" stroke="var(--brand-mark-shine,#fff)" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Northgate</a>
   <div class="top-controls">
-    <nav aria-label="Sections"><a href="#services">Services</a><a href="#book">Book</a><a href="#assistant">Ask the assistant</a></nav>
+    <nav aria-label="Sections"><a href="#services">Services</a><a class="nav-book" href="#book">Book</a><a href="#assistant">Ask the assistant</a></nav>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
   </div>
 </header>
@@ -27,53 +27,95 @@
   <p class="tag">Demo business · fictional town</p>
   <h1>We come to your driveway.<br><span>Your browser runs the front desk.</span></h1>
   <p class="lead">Northgate Mobile Detailing is a made-up small business. Its website publishes an <strong>agent network as a JSON file</strong> and runs it in your browser with your own AI key, so the owner pays for no model calls.</p>
+  <aside id="partner-disclosure" class="partner-callout" aria-labelledby="partner-heading">
+    <h2 id="partner-heading">Glass and ceramic partner: Prairie Glass &amp; Ceramic</h2>
+    <p>Need windshield repair, glass coating or ceramic tint? Ask the assistant to check our partner's public prices, or visit <a href="https://prairie-glass-ceramic.onrender.com/">Prairie Glass &amp; Ceramic</a> directly.</p>
+    <p id="partner-privacy">Declining sends nothing to the partner. Allowing lets your browser read the partner's public prices. Your name, booking and key are never sent to the partner.</p>
+  </aside>
   <p class="cta"><a class="btn" href="#assistant">Ask the assistant</a> <a class="btn ghost" href="#services">See services</a></p>
 </section>
 
 <section id="services" aria-labelledby="svc-h">
-  <h2 id="svc-h">Services and prices</h2>
-  <label class="size">Vehicle size
-    <select id="size"><option value="small">Small (coupe, hatchback)</option><option value="medium" selected>Medium (sedan, small SUV)</option><option value="large">Large (truck, full SUV, van)</option></select></label>
-  <ul class="svc-list">
-    <li><button id="svc-express_wash" type="button" aria-pressed="false"><b>Express hand wash</b><small>Hand wash, wheels, windows, tire shine · 45 min</small><span id="price-express_wash" class="price">$55</span></button></li>
-    <li><button id="svc-interior_clean" type="button" aria-pressed="false"><b>Interior deep clean</b><small>Vacuum, steam clean seats and mats, dash, glass · 90 min</small><span id="price-interior_clean" class="price">$115</span></button></li>
-    <li><button id="svc-wax_seal" type="button" aria-pressed="false"><b>Wax and paint seal</b><small>Clay bar, hand wax, 3-month sealant · 60 min</small><span id="price-wax_seal" class="price">$85</span></button></li>
-    <li><button id="svc-pet_hair" type="button" aria-pressed="false"><b>Pet hair removal</b><small>Rubber-tool and vacuum removal · 40 min</small><span id="price-pet_hair" class="price">$50</span></button></li>
-    <li><button id="svc-headlight_restore" type="button" aria-pressed="false"><b>Headlight restoration</b><small>Both lights sanded, polished, sealed · 50 min</small><span id="price-headlight_restore" class="price">$60</span></button></li>
-  </ul>
-  <p class="fine">Pick 3 or more services for 10% off. Monday to Saturday, 8:00 am to 5:00 pm. Within 15 miles of downtown Northgate.</p>
-</section>
-
-<section id="book" aria-labelledby="book-h" class="card">
-  <h2 id="book-h">Your estimate</h2>
-  <pre id="estimate-lines" class="lines">Nothing selected yet.</pre>
-  <p id="estimate-total" class="total">$0</p>
-  <div class="estimate-tools">
-    <p id="bundle-hint" class="bundle-hint">Pick 3 or more services for 10% off.</p>
-    <button id="clear-selection" class="btn ghost clear-selection" type="button" disabled>Clear selection</button>
+  <h2 id="svc-h">Services, prices and your estimate</h2>
+  <div class="services-estimate">
+    <div class="services-col">
+      <fieldset class="size-cards">
+        <legend>Vehicle size</legend>
+        <input type="hidden" id="size" value="medium">
+        <div class="size-grid">
+          <label class="size-card" for="size-small">
+            <input id="size-small" type="radio" name="vehicle-size" value="small">
+            <img src="img/vehicle-small.webp" width="760" height="380" alt="Silver hatchback seen from the side" loading="lazy" decoding="async">
+            <span class="size-name">Small</span>
+            <span class="size-desc">Coupe or hatchback</span>
+            <span class="size-state" aria-hidden="true"></span>
+          </label>
+          <label class="size-card" for="size-medium">
+            <input id="size-medium" type="radio" name="vehicle-size" value="medium" checked>
+            <img src="img/vehicle-medium.webp" width="760" height="380" alt="Light gray sedan seen from the side" loading="lazy" decoding="async">
+            <span class="size-name">Medium</span>
+            <span class="size-desc">Sedan or small SUV</span>
+            <span class="size-state" aria-hidden="true"></span>
+          </label>
+          <label class="size-card" for="size-large">
+            <input id="size-large" type="radio" name="vehicle-size" value="large">
+            <img src="img/vehicle-large.webp" width="760" height="380" alt="Blue pickup truck with a camper shell, seen from the side" loading="lazy" decoding="async">
+            <span class="size-name">Large</span>
+            <span class="size-desc">Truck, full SUV or van</span>
+            <span class="size-state" aria-hidden="true"></span>
+          </label>
+        </div>
+      </fieldset>
+      <ul class="svc-list">
+        <li><button id="svc-express_wash" type="button" aria-pressed="false"><b>Express hand wash</b><small>Hand wash, wheels, windows, tire shine · 45 min</small><span id="price-express_wash" class="price">$55</span><span class="svc-state" aria-hidden="true"></span></button></li>
+        <li><button id="svc-interior_clean" type="button" aria-pressed="false"><b>Interior deep clean</b><small>Vacuum, steam clean seats and mats, dash, glass · 90 min</small><span id="price-interior_clean" class="price">$115</span><span class="svc-state" aria-hidden="true"></span></button></li>
+        <li><button id="svc-wax_seal" type="button" aria-pressed="false"><b>Wax and paint seal</b><small>Clay bar, hand wax, 3-month sealant · 60 min</small><span id="price-wax_seal" class="price">$85</span><span class="svc-state" aria-hidden="true"></span></button></li>
+        <li><button id="svc-pet_hair" type="button" aria-pressed="false"><b>Pet hair removal</b><small>Rubber-tool and vacuum removal · 40 min</small><span id="price-pet_hair" class="price">$50</span><span class="svc-state" aria-hidden="true"></span></button></li>
+        <li><button id="svc-headlight_restore" type="button" aria-pressed="false"><b>Headlight restoration</b><small>Both lights sanded, polished, sealed · 50 min</small><span id="price-headlight_restore" class="price">$60</span><span class="svc-state" aria-hidden="true"></span></button></li>
+      </ul>
+      <p class="fine">Monday to Saturday, 8:00 am to 5:00 pm. Within 15 miles of downtown Northgate.</p>
+      <p class="fine photo-credit">Vehicle photos: William Warby, Bill Abbott and dave_7, via Flickr, CC BY 2.0 and CC BY-SA 2.0. <a href="https://github.com/jdog21232-tech/northgate-agentic-web/blob/main/CREDITS.md">Photo credits</a>.</p>
+    </div>
+    <div id="book" class="card estimate-panel" aria-labelledby="book-h">
+      <h3 id="book-h">Your estimate</h3>
+      <pre id="estimate-lines" class="lines">Nothing selected yet.</pre>
+      <p id="estimate-total" class="total">$0</p>
+      <div class="estimate-tools">
+        <p id="bundle-hint" class="bundle-hint">Pick 3 or more services for 10% off.</p>
+        <button id="clear-selection" class="btn ghost clear-selection" type="button" disabled>Clear selection</button>
+      </div>
+      <form id="booking-form" autocomplete="off">
+        <label>Name <input id="name" required maxlength="80"></label>
+        <label>Date <input id="date" type="date" required></label>
+        <label>Start time <input id="time" type="time" required value="10:00"></label>
+        <button class="btn" type="submit">Request booking (demo)</button>
+      </form>
+      <p id="request-result" role="status" tabindex="-1"></p>
+      <p class="fine" id="booking-trust">The assistant never books without your OK.</p>
+      <p class="fine" id="contact">Demo only: nothing is charged and the request is not sent to any business. Contact: hello@justgreentechnology.com</p>
+    </div>
   </div>
-  <form id="booking-form" autocomplete="off">
-    <label>Name <input id="name" required maxlength="80"></label>
-    <label>Date <input id="date" type="date" required></label>
-    <label>Start time <input id="time" type="time" required value="10:00"></label>
-    <button class="btn" type="submit">Request booking (demo)</button>
-  </form>
-  <p id="request-result" role="status" tabindex="-1"></p>
-  <p class="fine" id="booking-trust">The assistant never books without your OK.</p>
-  <p class="fine" id="contact">Demo only: nothing is charged and the request is not sent to any business. Contact: hello@justgreentechnology.com</p>
 </section>
 
 <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
   <h2 id="assistant-heading">Ask Northgate</h2>
-  <p>One agent, published as an agent-network JSON file, answers from this page's real data, fills your estimate and records a demo booking request. It runs in this tab.</p>
-  <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens. Your key is saved only in this browser (this site's origin); remove it with <em>Delete setup</em> in AI model settings, and use a key with a low spending limit.</p>
+  <ul class="assistant-points">
+    <li><strong>One agent, published as an agent-network JSON file.</strong> It answers from this page's real data, fills your estimate and records a demo booking request, all in this tab.</li>
+    <li><strong>Your messages and this page's data</strong> go to the LLM provider you choose in AI model settings.</li>
+    <li><strong>You confirm</strong> anything that cannot be undone before it happens.</li>
+    <li><strong>Your key is saved only in this browser</strong> (this site's origin). Remove it with <strong>Delete setup</strong>, and use a key with a low spending limit.</li>
+  </ul>
   <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
   <section id="guided-demo" class="guided-demo" aria-labelledby="guided-demo-title">
     <div class="guided-head">
       <h3 id="guided-demo-title">Guided demo (scripted, no key needed)</h3>
       <span class="replay-pill">Scripted replay</span>
     </div>
-    <p class="guided-note">A scripted walkthrough of the four sample questions. It runs this page's real actions and opens the real confirmation dialog. It is not a live model answer, and it needs no key, no server and no paid service.</p>
+    <ul class="guided-points">
+      <li>A <strong>scripted</strong> walkthrough of the four sample questions.</li>
+      <li>Runs this page's <strong>real actions</strong> and opens the <strong>real confirmation dialog</strong>.</li>
+      <li><strong>Not a live model answer.</strong> No key, no server, no paid service.</li>
+    </ul>
     <ol class="guided-steps" aria-label="Guided demo steps">
       <li id="guided-step-1" data-state="current" aria-current="step">1. Catalog read</li>
       <li id="guided-step-2" data-state="todo">2. Live page change</li>
@@ -88,18 +130,16 @@
     <p id="guided-progress" class="guided-progress">Next: step 1 of 4</p>
     <div id="guided-log" class="guided-log" role="log" aria-live="polite" aria-label="Guided demo transcript"></div>
   </section>
-  <aside id="partner-disclosure" class="partner-callout" aria-labelledby="partner-heading">
-    <h3 id="partner-heading">Glass and ceramic partner: Prairie Glass &amp; Ceramic</h3>
-    <p>Need windshield repair, glass coating or ceramic tint? Ask the assistant to check our partner's public prices, or visit <a href="https://prairie-glass-ceramic.onrender.com/">Prairie Glass &amp; Ceramic</a> directly.</p>
-    <p id="partner-privacy">Declining sends nothing to the partner. Allowing lets your browser read the partner's public prices. Your name, booking and key are never sent to the partner.</p>
-  </aside>
-  <div id="agent-app">
+  <div id="agent-app" class="assistant-combo">
     <div data-ns-slot="header"></div>
     <div class="assistant-panels">
       <div data-ns-slot="chat"></div>
       <div data-ns-slot="agents"></div>
     </div>
-    <div data-ns-slot="settings"></div>
+    <details class="assistant-settings">
+      <summary>AI model settings</summary>
+      <div data-ns-slot="settings"></div>
+    </details>
   </div>
 </section>
 </main>

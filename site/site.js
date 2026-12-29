@@ -3,6 +3,7 @@
 // The page needs the mount markup from assistant-section.html.
 // Modified from the cognizant-ai-labs/agentic-web agentify-website template (Apache-2.0).
 import { App } from "./script.js";
+import { attachChatPersistence } from "./chat-log.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -62,6 +63,7 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
+      attachChatPersistence(booted.engine);
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.

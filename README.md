@@ -2,7 +2,7 @@
 
 Entry for the **Open Agentic Web Challenge** (Cognizant AI Lab, MIT NANDA, Mozilla, AWS). A fictional small-business site whose assistant is a **data-only agent network** (`site/northgate_detailing.network.json`) run by the **browser runtime** (`site/runtime/`) on the **visitor's own LLM key**. The owner pays for no model calls. Apache-2.0.
 
-What it does: answers from the page's real data (services, prices by vehicle size, hours), fills the visitor's estimate on the page, and sends a booking request after a confirmation dialog the visitor must accept. Other agent sites can load the network and read the public service list through `bridge/`. A second fictional site, Prairie Glass & Ceramic (`partner/prairie-glass-ceramic/`), runs on its own origin; the Northgate assistant can read its public prices after the visitor agrees. The page also has a scripted guided demo that needs no key.
+What it does: answers from the page's real data (services, prices by vehicle size, hours), fills the visitor's estimate on the page, and sends a booking request after a confirmation dialog the visitor must accept. Other agent sites can load the network and read the public service list through `bridge/`. A second fictional site, Prairie Glass & Ceramic (`partner/prairie-glass-ceramic/`), runs on its own origin; the Northgate assistant can read its public prices after the visitor agrees. The page also has a scripted guided demo that needs no key. The assistant chat log stays in this tab's sessionStorage across reloads, and New chat clears it. API keys are not written into that log.
 
 ## Layout
 ```

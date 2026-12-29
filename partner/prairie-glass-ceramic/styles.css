@@ -255,3 +255,84 @@ body > dialog button:hover{background:var(--green-btn-hover);color:var(--on-prim
   .estimate-tools{flex-direction:column;align-items:stretch}
   .clear-selection{width:100%}
 }
+
+/* Header Book button: same yellow primary style as See prices */
+nav a.nav-book{background:var(--green-btn);color:var(--on-primary);border:1.5px solid rgba(10,15,12,.22);border-radius:var(--r);padding:0 16px;font-weight:800;text-decoration:none}
+nav a.nav-book:hover{background:var(--green-btn-hover);color:var(--on-primary);text-decoration:none}
+[data-theme="dark"] nav a.nav-book{border-color:transparent}
+
+/* Partner note inside the hero */
+.hero .partner-callout{margin:16px 0}
+.hero .partner-callout h2{margin:0 0 6px;font-size:1rem;color:var(--ink)}
+
+/* Vehicle size cards */
+.size-cards{border:0;margin:0 0 16px;padding:0;min-width:0}
+.size-cards legend{font-weight:700;padding:0;margin:0 0 8px}
+.size-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.size-card{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px 12px;align-items:center;min-height:88px;padding:8px;border:2px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer;box-shadow:var(--shadow)}
+.size-card img{grid-row:1/4;width:112px;height:76px;object-fit:cover;border-radius:6px;background:var(--surface-2)}
+.size-card input{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0;pointer-events:none}
+.size-name{font-weight:800}
+.size-desc{color:var(--ink-muted);font-size:.9rem;font-weight:400}
+.size-state{font-size:.85rem;font-weight:700;color:var(--ink-muted);min-height:1.2em}
+.size-state::before{content:"Tap to choose"}
+.size-card:has(input:checked){border-color:var(--green);border-width:3px;background:var(--green-soft);box-shadow:inset 0 0 0 2px var(--green)}
+.size-card:has(input:checked) .size-state{color:var(--green)}
+.size-card:has(input:checked) .size-state::before{content:"✓ Selected"}
+.size-card:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.size-card:hover{border-color:var(--green)}
+@media (min-width:700px){
+  .size-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .size-card{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;align-items:start;padding:8px}
+  .size-card img{grid-row:auto;width:100%;height:auto;aspect-ratio:2/1}
+}
+
+/* Services and estimate combined */
+.services-estimate{display:grid;gap:16px}
+.svc-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.svc-list li{min-width:0}
+.svc-list button{height:100%;min-height:148px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;aspect-ratio:1/1}
+.svc-list button small{display:block}
+.svc-list .price{align-self:flex-start;margin-top:auto}
+.svc-state{font-size:.8rem;font-weight:800;color:var(--ink-muted)}
+.svc-state::before{content:"Tap to add"}
+.svc-list button[aria-pressed=true]{border-color:var(--green);border-width:3px;background:var(--green-soft);box-shadow:inset 0 0 0 2px var(--green)}
+.svc-list button[aria-pressed=true] .svc-state{color:var(--green)}
+.svc-list button[aria-pressed=true] .svc-state::before{content:"✓ Selected"}
+.svc-list button[aria-pressed=true] b::before{content:none}
+.estimate-panel{align-self:start}
+.estimate-panel h3{margin-top:0}
+.photo-credit a{display:inline-flex;align-items:center;min-height:44px}
+@media (min-width:860px){
+  main,.top,footer{max-width:1080px}
+  .services-estimate{grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);align-items:start}
+  .svc-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .estimate-panel{position:sticky;top:12px}
+}
+@media (max-width:420px){
+  .svc-list button{aspect-ratio:auto;min-height:132px}
+}
+
+/* Assistant intro bullets */
+.assistant-points,.guided-points{margin:8px 0 12px;padding-left:1.2em;display:grid;gap:6px}
+.assistant-points strong,.guided-points strong{color:var(--ink);background:linear-gradient(transparent 62%, color-mix(in srgb, var(--green-btn) 55%, transparent) 62%)}
+.guided-points{color:var(--ink)}
+
+/* Chat and AI model settings as one panel */
+#agent-app.assistant-combo{border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);overflow:clip;margin-top:16px}
+#agent-app.assistant-combo .assistant-panels{margin-top:0;padding:12px}
+#agent-app .assistant-settings{border-top:1.5px solid var(--line);background:var(--surface-2)}
+#agent-app .assistant-settings > summary{padding:0 14px;font-weight:800;min-height:48px}
+#agent-app .assistant-settings .ns-settings-body{padding:4px 14px 14px}
+#agent-app #ns-profile-hint[hidden]{display:none}
+
+
+/* Layout fixes after preview */
+.estimate-panel form{grid-template-columns:1fr}
+#agent-app.ns-composed-app [data-ns-slot="chat"]{height:460px}
+#agent-app .assistant-settings > summary::before{content:"▸ ";color:var(--green)}
+#agent-app .assistant-settings[open] > summary::before{content:"▾ "}
+.svc-state::before{content:""}
+.size-state::before{content:""}
+.size-card:has(input:checked) .size-state::before{content:"✓ Selected"}
+.svc-list button[aria-pressed=true] .svc-state::before{content:"✓ Selected"}

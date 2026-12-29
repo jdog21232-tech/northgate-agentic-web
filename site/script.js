@@ -125,6 +125,10 @@ export class App {
       const p = el(`price-${s.id}`); if (p) p.textContent = `$${s.prices[this.size]}`;
     }
     const sizeSelect = el("size"); if (sizeSelect && sizeSelect.value !== this.size) sizeSelect.value = this.size;
+    for (const size of ["small", "medium", "large"]) {
+      const radio = el(`size-${size}`);
+      if (radio && "checked" in radio) radio.checked = size === this.size;
+    }
     const est = this.selected.length ? SiteData.estimate(this.selected, this.size) : null;
     el("estimate-lines").textContent = est ? est.lines.map((l) => `${l.name}: $${l.price}`).join("\n") : "Nothing selected yet.";
     el("estimate-total").textContent = est ? `$${est.total.toFixed(2)}${est.discount ? ` (bundle discount −$${est.discount.toFixed(2)})` : ""} · about ${est.minutes} min` : "$0";
@@ -145,6 +149,11 @@ export class App {
     d.getElementById("clear-selection")?.addEventListener("click", () => { if (p.selected.length) p.setSelection([], p.size); });
     for (const s of SiteData.CATALOG) d.getElementById(`svc-${s.id}`)?.addEventListener("click", () => p.toggle(s.id));
     d.getElementById("size")?.addEventListener("change", (e) => p.setSelection(p.selected, e.target.value));
+    for (const size of ["small", "medium", "large"]) {
+      d.getElementById(`size-${size}`)?.addEventListener("change", (e) => {
+        if (e.target.checked) p.setSelection(p.selected, size);
+      });
+    }
     d.getElementById("booking-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const r = p.requestBooking({ customerName: d.getElementById("name").value, date: d.getElementById("date").value, time: d.getElementById("time").value, expectedVersion: p.version });

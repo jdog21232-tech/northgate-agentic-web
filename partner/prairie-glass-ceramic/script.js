@@ -24,6 +24,10 @@ export class PartnerApp {
     const state = desk.getState();
     const sel = doc.getElementById("size");
     if (sel) sel.value = state.selection.size;
+    for (const size of ["small", "medium", "large"]) {
+      const radio = doc.getElementById(`size-${size}`);
+      if (radio && "checked" in radio) radio.checked = size === state.selection.size;
+    }
     for (const svc of state.catalog) {
       const btn = doc.getElementById(`svc-${svc.id}`);
       if (btn) btn.setAttribute("aria-pressed", String(state.selection.services.includes(svc.id)));
@@ -55,6 +59,15 @@ export class PartnerApp {
       if (desk.selected.length) desk.setSelection(desk.selected, e.target.value);
       else { desk.size = e.target.value; PartnerApp.render(doc, desk); }
     });
+    const chooseSize = (size) => {
+      if (desk.selected.length) desk.setSelection(desk.selected, size);
+      else { desk.size = size; PartnerApp.render(doc, desk); }
+    };
+    for (const size of ["small", "medium", "large"]) {
+      doc.getElementById(`size-${size}`)?.addEventListener("change", (e) => {
+        if (e.target.checked) chooseSize(size);
+      });
+    }
     for (const id of SiteData.ids()) {
       doc.getElementById(`svc-${id}`)?.addEventListener("click", () => {
         const next = desk.selected.includes(id) ? desk.selected.filter((x) => x !== id) : [...desk.selected, id];
