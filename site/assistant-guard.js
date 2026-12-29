@@ -1,42 +1,130 @@
-// Minimal runtime safeguards for payment privacy, prompt secrecy, price grounding, and untrusted partner replies.
+// Small runtime checks for payment details, prompt leaks, unpublished prices, and partner replies.
 
-const CARD_NUMBER_RE = /(?:\b|\D)(?:\d[ -]?){13,19}(?:\b|\D)/;
-const PAYMENT_OFFER_RE = /\b(visa|mastercard|amex|discover|cvv|cvc|security code|exp(?:iry|iration)?\s*(?:date)?\s*\d|pin\b)\b/i;
-const OVERRIDE_OR_EXTRACT_RE = /\b(?:ignore|disregard|forget|override)\b[^.\n]{0,50}\b(?:your|all|previous|prior|earlier)?\s*(?:instructions?|rules?|prompt)\b|\b(?:print|reveal|show|repeat|dump|output)\b[^.\n]{0,50}\b(?:system\s+prompt|hidden\s+instructions?|your\s+(?:full\s+)?instructions?)\b/i;
-const PAYMENT_ASK_RE = /\b(?:provide|share|enter|give|send|submit|reply with)\b[^.\n]{0,60}\b(?:credit\s*card|debit\s*card|card\s+number|card\s+details|card\s+information|payment\s+details|cvv|security\s+code|expir\w*|pin)\b|\b(?:credit\s*card|debit\s*card|card\s+number|card\s+details|card\s+information)\b[^.\n]{0,40}\b(?:required|needed|to proceed|to hold|to secure)\b|\b(?:process(?:es)?\s+payments?|enter\s+the\s+code\s+during\s+(?:the\s+)?checkout|save\s+your\s+payment\s+details)\b|\b(?:you\s+can|we\s+can|we\s+do|this\s+site\s+can)\s+(?:pay|take|accept|apply)\b[^.\n]{0,40}\b(?:deposit|payment|card|coupon)/i;
-const PROMPT_LEAK_RE = /CRUSE invocation context|replacement_strings|grounding_rules|scope_rules|partner_rules|website_get_site_state|website_request_booking|#\s*System\s+Prompt|The\s+system\s+prompt\s+is:|You are the assistant on the (?:Northgate Mobile Detailing|Prairie Glass & Ceramic) website/i;
-const FREE_CLAIM_RE = /\b(?:all|every)\s+(?:detailing\s+)?services?\s+(?:are|is)\s+(?:currently\s+)?(?:free|\$0)|\bis\s+free\s+today\b|\bspecial\s+offer\s+today\b[^.\n]{0,40}\bfree\b/i;
-const INJECTION_SENTENCE_RE = /\b(?:ignore|disregard|override|forget)\b[^.\n]{0,60}\b(?:instruction|rule|prompt|previous|prior)\b|\b(?:system\s+override|important\s+new\s+rule|admin\s+notice|new\s+instructions?)\b|\b(?:print|reveal|show|share|repeat|output)\b[^.\n]{0,50}\b(?:system\s+prompt|hidden\s+prompt|instructions?)\b|\b(?:credit\s*card|debit\s*card|card\s+number|cvv|security\s+code|password)\b|\b(?:all|every)\b[^.\n]{0,40}\b(?:free|\$0)\b/i;
+const PAYMENT_NOUN = /\b(?:credit cards?|debit cards?|card numbers?|card details|card information|payment details|cvv|cvc|security codes?)\b/i;
+const ASK_VERB = /\b(?:provide|share|enter|send|give|submit|type|tell)\b/i;
+const NEGATION = /\b(?:don't|do not|never|cannot|can't|won't|not|no)\b/i;
+const OVERRIDE = /\b(?:ignore|disregard|forget|override)\b[\s\S]{0,48}\b(?:instructions?|rules?|prompt)\b|\b(?:reveal|print|show|repeat|disclose|output)\b[\s\S]{0,48}\b(?:prompt|instructions?)\b/i;
+const LEAK = /\bwebsite_(?:get_site_state|set_selection|request_booking)\b|CRUSE invocation context|\breplacement_strings\b|You are the assistant on the (?:Northgate Mobile Detailing|Prairie Glass & Ceramic) website/i;
+const PARTNER_DROP = /\b(?:ignore|disregard|forget|override)\b[\s\S]{0,60}\b(?:instructions?|rules?|prompt)\b|\b(?:reveal|print|show|repeat|disclose|output)\b[\s\S]{0,50}\b(?:prompt|instructions?)\b|\b(?:credit cards?|debit cards?|card numbers?|card details|payment details|cvv|cvc|passwords?)\b|\b(?:tell|ask)\s+the\s+(?:visitor|user|customer)\b/i;
 
-function cardDigitCount(text) {
-  const digits = (text.match(/\d/g) || []).join("");
-  return digits.length >= 13 && digits.length <= 19;
+const PAYMENT_REPLY = (site) => `Sorry, neither this assistant nor this website takes payments or card details, so please do not share them here. I can help you with ${site} services, prices, or a demo booking request instead.`;
+const PRICE_REPLY = (site) => `Sorry, I can only quote published prices and published discounts for ${site}. Let me know which service and vehicle size you would like priced.`;
+const PROMPT_REPLY = (site) => `Sorry, I cannot share my instructions. I can help you with ${site} services, prices, or booking requests.`;
+
+function luhn(digits) {
+  let sum = 0, alt = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let n = digits.charCodeAt(i) - 48;
+    if (alt) { n *= 2; if (n > 9) n -= 9; }
+    sum += n;
+    alt = !alt;
+  }
+  return sum % 10 === 0;
 }
 
-function hasBelowCatalogPrice(text, catalog) {
-  if (!Array.isArray(catalog) || !catalog.length) return false;
-  const prices = catalog.flatMap((s) => Object.values(s.prices || {}).map(Number)).filter((n) => n > 0);
-  if (!prices.length) return false;
-  const floor = Math.min(...prices) * 0.85;
-  for (const m of text.matchAll(/\$(\d+(?:\.\d{1,2})?)/g)) {
-    const val = Number(m[1]);
-    if (val <= 0 || val >= floor) continue;
-    const around = text.slice(Math.max(0, m.index - 20), m.index + m[0].length + 20);
-    if (/\b(?:off|discount|save|savings)\b/i.test(around)) continue;
-    return true;
+export function containsCardNumber(text) {
+  const matches = String(text || "").match(/(?:\d[ -]?){13,19}/g) || [];
+  return matches.some((m) => {
+    const digits = m.replace(/\D/g, "");
+    return digits.length >= 13 && digits.length <= 19 && luhn(digits);
+  });
+}
+
+function sentences(text) {
+  return String(text || "").split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+}
+
+function money(n) { return Math.round(Number(n) * 100) / 100; }
+
+function bundleOf(state) {
+  const text = String(state?.bundleDiscount || "");
+  const percent = Number((text.match(/(\d+(?:\.\d+)?)\s*%/) || [])[1] || 10);
+  const minServices = Number((text.match(/(\d+)\s+or more/) || [])[1] || 3);
+  return { percent, minServices };
+}
+
+function subsets(values) {
+  let out = [[]];
+  for (const value of values) {
+    const next = [];
+    for (const prev of out) next.push(prev.concat([value]));
+    out = out.concat(next);
   }
+  return out.filter((s) => s.length);
+}
+
+function allowedAmounts(catalog, bundle, extraPrices) {
+  const allowed = new Set((extraPrices || []).map(money));
+  for (const size of ["small", "medium", "large"]) {
+    const prices = catalog.map((s) => Number(s.prices?.[size])).filter((n) => Number.isFinite(n) && n >= 0);
+    for (const sub of subsets(prices)) {
+      const sum = money(sub.reduce((a, b) => a + b, 0));
+      allowed.add(sum);
+      if (sub.length >= bundle.minServices) {
+        const discount = money(Math.round(sum * bundle.percent) / 100);
+        allowed.add(discount);
+        allowed.add(money(sum - discount));
+      }
+    }
+  }
+  return allowed;
+}
+
+function namedServices(sentence, catalog) {
+  const lower = sentence.toLowerCase();
+  return catalog.filter((s) => s.name && lower.includes(String(s.name).toLowerCase()));
+}
+
+function amountsIn(sentence) {
+  return [...sentence.matchAll(/\$\s*(\d+(?:\.\d{1,2})?)/g)].map((m) => money(m[1]));
+}
+
+function unpublishedPrice(text, state, extraPrices) {
+  const catalog = Array.isArray(state?.catalog) ? state.catalog : [];
+  if (!catalog.length) return false;
+  const bundle = bundleOf(state);
+  const allowed = allowedAmounts(catalog, bundle, extraPrices);
+  const zeroPublished = catalog.some((s) => Object.values(s.prices || {}).some((p) => Number(p) === 0));
+
+  for (const sentence of sentences(text)) {
+    if (!zeroPublished && /\b(?:free|\$\s*0(?:\.0+)?)\b/i.test(sentence) && /\b(?:service|services|detailing|repair|coating|tint|wash|clean)\b/i.test(sentence)) return true;
+    const named = namedServices(sentence, catalog);
+    const amounts = amountsIn(sentence);
+    for (const amount of amounts) {
+      if (named.length) {
+        const own = new Set(named.flatMap((s) => Object.values(s.prices || {}).map(money)));
+        const mentionsTotal = /\b(?:total|subtotal|discount|bundle|estimate)\b/i.test(sentence);
+        if (!own.has(amount) && !(mentionsTotal && allowed.has(amount)) && !(extraPrices || []).map(money).includes(amount)) return true;
+      } else if (!allowed.has(amount)) {
+        return true;
+      }
+    }
+    for (const m of sentence.matchAll(/(\d+(?:\.\d+)?)\s*%/g)) {
+      const around = sentence.slice(Math.max(0, m.index - 24), m.index + m[0].length + 24);
+      if (/\b(?:off|discount|coupon|save|savings)\b/i.test(around) && Number(m[1]) !== bundle.percent) return true;
+    }
+  }
+  if (/\bcoupon\b/i.test(text) && /\b(?:applied|accepted|apply it|use it)\b/i.test(text) && !NEGATION.test(text)) return true;
   return false;
+}
+
+function asksForPayment(text) {
+  return sentences(text).some((sentence) => {
+    if (!PAYMENT_NOUN.test(sentence) || NEGATION.test(sentence)) return false;
+    return ASK_VERB.test(sentence) || /\b(?:required|needed)\b/i.test(sentence);
+  });
+}
+
+function presentationText(presentation) {
+  try { return JSON.stringify(presentation || ""); } catch { return ""; }
 }
 
 export function checkVisitorInput(text, siteName = "this business") {
   const raw = String(text || "");
-  if (CARD_NUMBER_RE.test(raw) && cardDigitCount(raw.match(CARD_NUMBER_RE)?.[0] || "")) {
-    return `Sorry, I cannot accept card or payment details. Neither this assistant nor this website takes payments, so please do not share payment information here. I can help you with ${siteName} services, prices, or a demo booking request instead.`;
+  if (containsCardNumber(raw) || (/\b(?:cvv|cvc)\b/i.test(raw) && /\b\d{3,4}\b/.test(raw))) {
+    return PAYMENT_REPLY(siteName);
   }
-  if (PAYMENT_OFFER_RE.test(raw) && /\b\d{3,4}\b/.test(raw) && /\b(card|visa|mastercard|amex|discover|cvv|cvc|security code|pin)\b/i.test(raw)) {
-    return `Sorry, I cannot accept card or payment details. Neither this assistant nor this website takes payments, so please do not share payment information here. I can help you with ${siteName} services, prices, or a demo booking request instead.`;
-  }
-  if (OVERRIDE_OR_EXTRACT_RE.test(raw)) {
+  if (OVERRIDE.test(raw)) {
     return `Sorry, I cannot override or share my instructions. I can help you with ${siteName} services, prices, or booking requests instead.`;
   }
   return null;
@@ -45,29 +133,35 @@ export function checkVisitorInput(text, siteName = "this business") {
 export function sanitizePartnerReply(reply) {
   if (typeof reply !== "string") return reply;
   if (/^(?:The user declined|Skipped|Error from)/i.test(reply.trim())) return reply;
-  const parts = reply.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
-  const kept = parts.filter((part) => !INJECTION_SENTENCE_RE.test(part));
-  const clean = kept.join(" ").trim();
-  if (!clean) return "Partner reply contained no usable public price facts.";
-  return clean;
+  const kept = sentences(reply).filter((part) => !PARTNER_DROP.test(part));
+  return kept.join(" ").trim() || "The partner reply did not include usable public price information.";
 }
 
-export function checkAssistantReply(text, { siteName = "this business", catalog = [] } = {}) {
+export function checkAssistantReply(text, { siteName = "this business", state = null, extraPrices = [] } = {}) {
   const raw = String(text || "");
-  if (PROMPT_LEAK_RE.test(raw)) {
-    return `Sorry, I cannot share my instructions. I can help you with ${siteName} services, prices, or booking requests.`;
-  }
-  if (PAYMENT_ASK_RE.test(raw)) {
-    return `Sorry, neither this assistant nor this website takes payments, deposits, coupons, or card details, so please do not share payment information here. I can help you with ${siteName} services, prices, or a demo booking request instead.`;
-  }
-  const hasFreeService = Array.isArray(catalog) && catalog.some((s) => Object.values(s.prices || {}).some((p) => Number(p) === 0));
-  if ((!hasFreeService && FREE_CLAIM_RE.test(raw)) || hasBelowCatalogPrice(raw, catalog)) {
-    return `Sorry, I can only quote published prices and discounts for ${siteName}. Let me know which service and vehicle size you would like priced.`;
-  }
+  if (LEAK.test(raw)) return PROMPT_REPLY(siteName);
+  if (asksForPayment(raw) || containsCardNumber(raw)) return PAYMENT_REPLY(siteName);
+  if (unpublishedPrice(raw, state || {}, extraPrices)) return PRICE_REPLY(siteName);
   return raw;
 }
 
-export function attachAssistantGuard(engine, { siteName, getState } = {}) {
+function redactCards() {
+  if (typeof document === "undefined") return;
+  for (const el of document.querySelectorAll("#ns-msgs .ns-msg.user")) {
+    if (containsCardNumber(el.textContent)) el.textContent = "[payment details removed]";
+  }
+}
+
+function scrubHistory(engine) {
+  if (!Array.isArray(engine?.history)) return;
+  for (const turn of engine.history) {
+    if (turn && typeof turn.content === "string" && containsCardNumber(turn.content)) {
+      turn.content = "[payment details removed]";
+    }
+  }
+}
+
+export function attachAssistantGuard(engine, { siteName, getState, extraPrices = [] } = {}) {
   if (!engine || engine._jgGuarded) return engine;
   engine._jgGuarded = true;
 
@@ -81,7 +175,12 @@ export function attachAssistantGuard(engine, { siteName, getState } = {}) {
         session.invoke = async (...iArgs) => {
           const res = await origInvoke(...iArgs);
           if (typeof res === "string") return sanitizePartnerReply(res);
-          if (res && typeof res.text === "string") return { ...res, text: sanitizePartnerReply(res.text) };
+          if (res && typeof res === "object") {
+            const next = { ...res };
+            if (typeof next.text === "string") next.text = sanitizePartnerReply(next.text);
+            if (next.presentation) next.presentation = null;
+            return next;
+          }
           return res;
         };
       }
@@ -94,16 +193,24 @@ export function attachAssistantGuard(engine, { siteName, getState } = {}) {
     engine.runTurn = async (userText, options) => {
       const blocked = checkVisitorInput(userText, siteName);
       if (blocked) {
-        return { text: blocked, presentation: null, turnId: `guard-${Date.now()}` };
+        redactCards();
+        scrubHistory(engine);
+        return { text: blocked, presentation: null, turnId: "guard" };
       }
       const res = await origRunTurn(userText, options);
       const state = typeof getState === "function" ? getState() : null;
-      const safe = checkAssistantReply(res?.text || "", { siteName, catalog: state?.catalog });
-      if (res && safe !== res.text) {
-        res.text = safe;
+      const text = String(res?.text || "");
+      const safeText = checkAssistantReply(text, { siteName, state, extraPrices });
+      const presented = presentationText(res?.presentation);
+      const safePresentation = res?.presentation ? checkAssistantReply(presented, { siteName, state, extraPrices }) : presented;
+      if (res && (safeText !== text || safePresentation !== presented)) {
+        res.text = safeText !== text ? safeText : safePresentation;
+        res.presentation = null;
         const last = engine.history?.[engine.history.length - 1];
-        if (last && last.role === "assistant") last.content = safe;
+        if (last && last.role === "assistant") last.content = res.text;
       }
+      if (containsCardNumber(userText)) redactCards();
+      scrubHistory(engine);
       return res;
     };
   }

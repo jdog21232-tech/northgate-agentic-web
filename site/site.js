@@ -63,7 +63,7 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
-      attachAssistantGuard(booted.engine, { siteName: "Northgate Mobile Detailing", getState: () => App.page?.getState?.() });
+      attachAssistantGuard(booted.engine, { siteName: "Northgate Mobile Detailing", getState: () => App.page?.getState?.(), extraPrices: [65, 75, 85, 95, 160, 180, 200, 290, 340, 410] });
       attachChatPersistence(booted.engine);
       document.dispatchEvent(new Event("assistant-ready"));
       return booted.engine;
