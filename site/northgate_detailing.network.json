@@ -16,7 +16,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://127.0.0.1:8092/prairie_glass": "Prairie Glass & Ceramic"
+    "https://prairie-glass-ceramic.onrender.com/prairie_glass": "Prairie Glass & Ceramic"
   },
   "commondefs": {
     "replacement_strings": {
@@ -46,7 +46,7 @@
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help visitors with detailing services, prices by vehicle size, opening hours and booking requests.\n{grounding_rules}\n{partner_rules}\nHow to work:\n- Read facts with website_get_site_state before answering about services, prices or hours. Prices depend on vehicle size: ask the size if you need it.\n- Use website_set_selection only when the visitor asks you to pick services; the page then shows the selection.\n- To send a booking request, collect the visitor's name, a date and a start time, read the state in the same turn, then call website_request_booking with the version you just read. The browser asks the visitor to confirm.\n- For windshield repair, glass coating or ceramic tint, call prairie_glass (after the visitor approves the consent card) to read Prairie Glass & Ceramic's public prices and share their link from website_get_site_state.\n{cruse_rules}\n",
       "tools": [
-        "http://127.0.0.1:8092/prairie_glass"
+        "https://prairie-glass-ceramic.onrender.com/prairie_glass"
       ]
     }
   ]

@@ -13,7 +13,7 @@ export class SiteData {
   static HOURS = { open: 8, close: 17, days: [1, 2, 3, 4, 5, 6], label: "Monday to Saturday, 8:00 am to 5:00 pm. Closed Sunday." };
   static AREA = "Within 15 miles of downtown Northgate (fictional demo town).";
   static BUNDLE_DISCOUNT = { minServices: 3, percent: 10 };
-  static PARTNER = { name: "Prairie Glass & Ceramic", services: "windshield repair, glass coating and ceramic tint", url: "http://127.0.0.1:8092/" };
+  static PARTNER = { name: "Prairie Glass & Ceramic", services: "windshield repair, glass coating and ceramic tint", url: "https://prairie-glass-ceramic.onrender.com/" };
   static NOT_SUPPORTED = ["payment or deposits", "coupons", "recurring plans", "rescheduling or cancelling a request", "fleet quotes"];
 
   static ids() { return SiteData.CATALOG.map((s) => s.id); }

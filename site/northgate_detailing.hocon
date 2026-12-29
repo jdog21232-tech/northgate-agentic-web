@@ -37,7 +37,7 @@
 
     # Display name shown on the runtime consent card for the allowlisted partner network.
     "link_labels": {
-        "http://127.0.0.1:8092/prairie_glass": "Prairie Glass & Ceramic"
+        "https://prairie-glass-ceramic.onrender.com/prairie_glass": "Prairie Glass & Ceramic"
     },
 
     "commondefs": {
@@ -105,7 +105,7 @@ How to work:
 - For windshield repair, glass coating or ceramic tint, call prairie_glass (after the visitor approves the consent card) to read Prairie Glass & Ceramic's public prices and share their link from website_get_site_state.
 {cruse_rules}
 """,
-            "tools": ["http://127.0.0.1:8092/prairie_glass"]
+            "tools": ["https://prairie-glass-ceramic.onrender.com/prairie_glass"]
         }
     ]
 }

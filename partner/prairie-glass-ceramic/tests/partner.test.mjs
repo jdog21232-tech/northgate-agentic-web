@@ -52,7 +52,7 @@ test("partner manifest and render.yaml are Stage-1 safe, CORS-open, and framable
 });
 
 test("offline consent decline sends zero fetches to partner origin; allow reads public prices", async () => {
-  const partnerOrigin = "http://127.0.0.1:8092";
+  const partnerOrigin = "https://prairie-glass-ceramic.onrender.com";
   let fetchCount = 0;
   const fakeFetch = async () => { fetchCount += 1; return { ok: true, json: async () => ({ business: "Prairie Glass & Ceramic" }) }; };
   async function callPartnerWithConsent(askConsent) {
