@@ -96,7 +96,7 @@ test("partner site.js loads every import and boots the assistant with its three 
 
     assert.deepEqual(errors, [], "site.js reported no startup error");
     assert.doesNotMatch(status.textContent, /could not start/i);
-    assert.match(status.textContent, /^Assistant (needs your AI provider key|connected to this page)/);
+    assert.equal(status.textContent, "", "a loaded assistant does not repeat its status above the chat");
 
     const booted = globalThis.__nsweb;
     assert.ok(booted && booted.engine, "the runtime booted and exposed its engine");

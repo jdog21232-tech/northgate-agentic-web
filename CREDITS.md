@@ -8,8 +8,8 @@
 
 ## Vehicle photos
 
-Hosted in `site/img/` and `partner/prairie-glass-ceramic/img/`. Cropped to a 2:1 frame, converted to WebP, and stripped of metadata. No plates are readable.
+Hosted in `site/img/` and `partner/prairie-glass-ceramic/img/`. Cropped to a 16:9 frame, converted to WebP, and stripped of metadata. The hatchback photo was slightly brightened. CC0 1.0 does not require attribution; credits are provided for reference.
 
-- `vehicle-small.webp`: silver hatchback, side view. "Ford Focus Side View" by William Warby (wwarby). Source: https://www.flickr.com/photos/26782864@N00/2520077051 . License: CC BY 2.0, https://creativecommons.org/licenses/by/2.0/ .
-- `vehicle-medium.webp`: light gray sedan, side view. "ALFA-Romeo Giulia sedan, starboard profile." by Bill Abbott (wbaiv). Source: https://www.flickr.com/photos/9998127@N06/13045310133 . License: CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/ . The cropped WebP is shared under CC BY-SA 2.0.
-- `vehicle-large.webp`: blue pickup truck with a camper shell, side view. "Ford F150 pickup truck" by dave_7. Source: https://www.flickr.com/photos/21612624@N00/15588642156 . License: CC BY 2.0, https://creativecommons.org/licenses/by/2.0/ .
+- `vehicle-small.webp`: white hatchback, front three-quarter view. "18 Mazda 3 Hatchback Grand Touring" by HJUdall. Source: https://commons.wikimedia.org/wiki/File:18_Mazda_3_Hatchback_Grand_Touring.jpg . License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .
+- `vehicle-medium.webp`: silver sedan, front three-quarter view. "20 Toyota Corolla SE" by HJUdall. Source: https://commons.wikimedia.org/wiki/File:20_Toyota_Corolla_SE.jpg . License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .
+- `vehicle-large.webp`: gray full-size SUV, front three-quarter view. "20 Kia Telluride EX" by HJUdall. Source: https://commons.wikimedia.org/wiki/File:20_Kia_Telluride_EX.jpg . License: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ .

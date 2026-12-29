@@ -27,12 +27,12 @@
   <p class="tag">Demo business · fictional town</p>
   <h1>We come to your driveway.<br><span>Your browser runs the front desk.</span></h1>
   <p class="lead">Northgate Mobile Detailing is a made-up small business. Its website publishes an <strong>agent network as a JSON file</strong> and runs it in your browser with your own AI key, so the owner pays for no model calls.</p>
-  <aside id="partner-disclosure" class="partner-callout" aria-labelledby="partner-heading">
-    <h2 id="partner-heading">Glass and ceramic partner: Prairie Glass &amp; Ceramic</h2>
-    <p>Need windshield repair, glass coating or ceramic tint? Ask the assistant to check our partner's public prices, or visit <a href="https://prairie-glass-ceramic.onrender.com/">Prairie Glass &amp; Ceramic</a> directly.</p>
-    <p id="partner-privacy">Declining sends nothing to the partner. Allowing lets your browser read the partner's public prices. Your name, booking and key are never sent to the partner.</p>
-  </aside>
   <p class="cta"><a class="btn" href="#assistant">Ask the assistant</a> <a class="btn ghost" href="#services">See services</a></p>
+  <div id="partner-disclosure" class="hero-partner">
+    <p><strong>Glass or ceramic work?</strong> Ask the assistant to check partner prices.</p>
+    <p><a href="https://prairie-glass-ceramic.onrender.com/">Prairie Glass &amp; Ceramic</a></p>
+    <p id="partner-privacy">With your permission, your browser reads only the partner's public prices. Declining sends nothing. Your name, booking and key are never sent to the partner.</p>
+  </div>
 </section>
 
 <section id="services" aria-labelledby="svc-h">
@@ -45,21 +45,21 @@
         <div class="size-grid">
           <label class="size-card" for="size-small">
             <input id="size-small" type="radio" name="vehicle-size" value="small">
-            <img src="img/vehicle-small.webp" width="760" height="380" alt="Silver hatchback seen from the side" loading="lazy" decoding="async">
+            <img src="img/vehicle-small.webp" width="800" height="450" alt="White hatchback seen from the front three-quarter angle" loading="lazy" decoding="async">
             <span class="size-name">Small</span>
             <span class="size-desc">Coupe or hatchback</span>
             <span class="size-state" aria-hidden="true"></span>
           </label>
           <label class="size-card" for="size-medium">
             <input id="size-medium" type="radio" name="vehicle-size" value="medium" checked>
-            <img src="img/vehicle-medium.webp" width="760" height="380" alt="Light gray sedan seen from the side" loading="lazy" decoding="async">
+            <img src="img/vehicle-medium.webp" width="800" height="450" alt="Silver sedan seen from the front three-quarter angle" loading="lazy" decoding="async">
             <span class="size-name">Medium</span>
             <span class="size-desc">Sedan or small SUV</span>
             <span class="size-state" aria-hidden="true"></span>
           </label>
           <label class="size-card" for="size-large">
             <input id="size-large" type="radio" name="vehicle-size" value="large">
-            <img src="img/vehicle-large.webp" width="760" height="380" alt="Blue pickup truck with a camper shell, seen from the side" loading="lazy" decoding="async">
+            <img src="img/vehicle-large.webp" width="800" height="450" alt="Gray full-size SUV seen from the front three-quarter angle" loading="lazy" decoding="async">
             <span class="size-name">Large</span>
             <span class="size-desc">Truck, full SUV or van</span>
             <span class="size-state" aria-hidden="true"></span>
@@ -74,7 +74,6 @@
         <li><button id="svc-headlight_restore" type="button" aria-pressed="false"><b>Headlight restoration</b><small>Both lights sanded, polished, sealed · 50 min</small><span id="price-headlight_restore" class="price">$60</span><span class="svc-state" aria-hidden="true"></span></button></li>
       </ul>
       <p class="fine">Monday to Saturday, 8:00 am to 5:00 pm. Within 15 miles of downtown Northgate.</p>
-      <p class="fine photo-credit">Vehicle photos: William Warby, Bill Abbott and dave_7, via Flickr, CC BY 2.0 and CC BY-SA 2.0. <a href="https://github.com/jdog21232-tech/northgate-agentic-web/blob/main/CREDITS.md">Photo credits</a>.</p>
     </div>
     <div id="book" class="card estimate-panel" aria-labelledby="book-h">
       <h3 id="book-h">Your estimate</h3>
@@ -133,16 +132,26 @@
   <div id="agent-app" class="assistant-combo">
     <div data-ns-slot="header"></div>
     <div class="assistant-panels">
-      <div data-ns-slot="chat"></div>
       <div data-ns-slot="agents"></div>
+      <div data-ns-slot="chat"></div>
     </div>
-    <details class="assistant-settings">
-      <summary>AI model settings</summary>
-      <div data-ns-slot="settings"></div>
-    </details>
+    <div class="assistant-footer">
+      <details class="assistant-settings">
+        <summary><span>AI model settings</span></summary>
+        <div data-ns-slot="settings"></div>
+      </details>
+    </div>
   </div>
 </section>
 </main>
-<footer><p>Built by JustGreen Technology for the Open Agentic Web Challenge. Open source (Apache-2.0): <a href="https://github.com/jdog21232-tech/northgate-agentic-web">source repository</a>. Agent network: <a href="northgate_detailing.network.json">network JSON</a> · <a href="agent-manifest.json">manifest</a> · <a href="https://github.com/jdog21232-tech/northgate-agentic-web/tree/main/site/runtime">runtime</a>.</p></footer>
+<footer><p>Built by JustGreen Technology for the Open Agentic Web Challenge. Open source (Apache-2.0): <a href="https://github.com/jdog21232-tech/northgate-agentic-web">source repository</a>. Agent network: <a href="northgate_detailing.network.json">network JSON</a> · <a href="agent-manifest.json">manifest</a> · <a href="https://github.com/jdog21232-tech/northgate-agentic-web/tree/main/site/runtime">runtime</a>.</p><details class="photo-credits">
+  <summary>Photo credits</summary>
+  <ul>
+    <li>White hatchback: <a href="https://commons.wikimedia.org/wiki/File:18_Mazda_3_Hatchback_Grand_Touring.jpg">18 Mazda 3 Hatchback Grand Touring</a> by HJUdall, via Wikimedia Commons. License: <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Cropped and compressed.</li>
+    <li>Silver sedan: <a href="https://commons.wikimedia.org/wiki/File:20_Toyota_Corolla_SE.jpg">20 Toyota Corolla SE</a> by HJUdall, via Wikimedia Commons. License: <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Cropped and compressed.</li>
+    <li>Gray full-size SUV: <a href="https://commons.wikimedia.org/wiki/File:20_Kia_Telluride_EX.jpg">20 Kia Telluride EX</a> by HJUdall, via Wikimedia Commons. License: <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Cropped and compressed.</li>
+  </ul>
+</details>
+</footer>
 </body>
 </html>

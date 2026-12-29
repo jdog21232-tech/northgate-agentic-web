@@ -94,7 +94,7 @@ function shortenSetupWarnings() {
     if (el.children.length) continue;
     const text = el.textContent || "";
     if (text.includes("To start,") && text.trim().startsWith("⚠")) {
-      el.textContent = "⚠ Add your AI provider key in AI model settings below.";
+      el.textContent = "⚠ Add your AI provider key in AI model settings.";
     }
   }
 }
@@ -107,7 +107,7 @@ function shortenSetupGreeting() {
   const at = text.indexOf(marker);
   if (at < 0) return;
   const intro = text.slice(0, at).trim();
-  first.textContent = (intro ? intro + "\n\n" : "") + "Add your AI provider key in AI model settings below.";
+  first.textContent = (intro ? intro + "\n" : "") + "Add your AI provider key in AI model settings.";
 }
 
 function collapseSettingsForCompactView() {
@@ -128,6 +128,66 @@ function hideRepeatedSetupHint() {
   }
 }
 
+function simplifyAssistantPanel() {
+  const root = document.getElementById("agent-app");
+  if (!root) return;
+  const footer = root.querySelector(".assistant-footer");
+  const panel = root.querySelector("details.assistant-settings");
+  if (footer && panel && !footer.querySelector(".assistant-utilities")) {
+    const utilities = document.createElement("div");
+    utilities.className = "assistant-utilities";
+    const actions = root.querySelector(".ns-action-status");
+    const developer = root.querySelector("#ns-devtoggle");
+    // Keep the toolbar compact on desktop; developer controls remain one click away.
+    if (actions) utilities.appendChild(actions);
+    if (developer) utilities.appendChild(developer);
+    footer.appendChild(utilities);
+  }
+
+  const body = panel?.querySelector(".ns-settings-body");
+  if (!body || body.querySelector(".settings-layout")) return;
+  const layout = document.createElement("div");
+  layout.className = "settings-layout";
+  const connect = document.createElement("div");
+  connect.className = "settings-connect";
+  const help = body.querySelector(".ns-key-help");
+  const advanced = body.querySelector(".ns-settings-advanced");
+  const profileHint = body.querySelector("#ns-profile-hint");
+
+  body.prepend(layout);
+  layout.appendChild(connect);
+  for (const child of [...body.children]) {
+    if (child === layout || child === help || child === advanced || child === profileHint) continue;
+    connect.appendChild(child);
+  }
+  if (help) {
+    layout.appendChild(help);
+    const paragraphs = [...help.children].filter((el) => el.tagName === "P");
+    if (paragraphs[0]) paragraphs[0].textContent = "An API key is a private code from an AI provider. It is not your password.";
+    if (paragraphs[1]) paragraphs[1].textContent = "Choose a provider to create a key and fill in its recommended settings.";
+  }
+
+  // Put the key and its main action together, ahead of the connection alternatives.
+  const keyLabel = body.querySelector("#ns-key")?.closest("label");
+  const start = body.querySelector(".ns-start-actions");
+  const saved = body.querySelector("#ns-profile")?.closest("label");
+  const inUse = body.querySelector("#ns-in-use");
+  const ordered = [inUse, keyLabel, saved, start].filter(Boolean);
+  for (const el of ordered.reverse()) connect.prepend(el);
+
+  for (const hint of [...connect.children].filter((el) => el.classList.contains("ns-hint"))) {
+    const text = hint.textContent.trim();
+    if (text.startsWith("Connect with Otari:")) {
+      hint.textContent = "Otari: sign in to approve a key and set its spending limit and expiry.";
+    } else if (text.startsWith("Connect with OpenRouter:")) {
+      hint.textContent = "OpenRouter: sign in to approve a key for a free model with a daily limit.";
+    }
+  }
+
+  const agentsTitle = root.querySelector(".ns-agents > h3");
+  if (agentsTitle) agentsTitle.textContent = "Agents";
+}
+
 export function attachChatPersistence(engine) {
   if (typeof document === "undefined") return;
   const msgs = document.getElementById("ns-msgs");
@@ -135,6 +195,7 @@ export function attachChatPersistence(engine) {
   hideRepeatedSetupHint();
   shortenSetupWarnings();
   collapseSettingsForCompactView();
+  simplifyAssistantPanel();
 
   const saved = readStore();
   if (saved && saved.messages.length) {

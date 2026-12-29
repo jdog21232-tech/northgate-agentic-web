@@ -16,9 +16,8 @@ export async function start() {
       sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
     });
     const needsKey = !booted.engine.mockLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
-    status.textContent = needsKey
-      ? "Assistant needs your AI provider key. Add it in AI model settings below."
-      : "Assistant connected to this page.";
+    // The chat and its badge already explain when an API key is missing.
+    status.textContent = "";
     attachChatPersistence(booted.engine);
     return booted;
   } catch (error) {

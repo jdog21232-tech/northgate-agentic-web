@@ -68,3 +68,16 @@ test("chat log source uses sessionStorage, textContent, and clears on New chat",
     assert.match(src, /removeItem/);
   }
 });
+
+for (const [label, path] of [["Northgate", "../index.html"], ["Prairie", "../../partner/prairie-glass-ceramic/index.html"]]) {
+  test(label + " includes photo credits in the footer and keeps settings in the assistant panel", async () => {
+    const html = await read(path);
+    const footer = html.slice(html.indexOf("<footer>"), html.indexOf("</footer>"));
+    assert.match(footer, /<details class="photo-credits">\s*<summary>Photo credits<\/summary>/);
+    assert.equal((footer.match(/https:\/\/commons\.wikimedia\.org\/wiki\/File:/g) || []).length, 3);
+    assert.equal((footer.match(/https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\//g) || []).length, 3);
+    assert.ok(!html.includes("CREDITS.md"));
+    const assistant = html.slice(html.indexOf('id="agent-app"'), html.indexOf("</main>"));
+    assert.match(assistant, /<details class="assistant-settings">/);
+  });
+}

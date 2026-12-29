@@ -127,7 +127,7 @@ test("all 11+ mobile tap target selectors enforce >= 44px height at 390px", asyn
 test("honest form trust cue and exact partner privacy wording are present", async () => {
   const html = await read("index.html");
   assert.ok(html.includes("The assistant never books without your OK."));
-  assert.ok(html.includes("Declining sends nothing to the partner. Allowing lets your browser read the partner's public prices. Your name, booking and key are never sent to the partner."));
+  assert.ok(html.includes("With your permission, your browser reads only the partner's public prices. Declining sends nothing. Your name, booking and key are never sent to the partner."));
 });
 
 test("peer policy stays closed with exact-origin allowlist, empty imports, link_labels and partner_rules", async () => {
