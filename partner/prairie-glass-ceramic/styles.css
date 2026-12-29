@@ -602,3 +602,12 @@ footer .photo-credits a{display:inline-flex;align-items:center;min-height:44px;p
  .hero .hero-partner a{width:auto;font-size:1rem}
  .hero .hero-partner:not(:has(> p:nth-of-type(3))) .partner-link{grid-row:1}
 }
+
+.brand-windshield{flex:none;width:28px;height:28px}
+@media (prefers-reduced-motion:no-preference){
+  .windshield-glint{animation:windshield-glint 5s ease-in-out infinite}
+}
+@keyframes windshield-glint{0%,70%,100%{opacity:1}82%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){
+  .windshield-glint{animation:none}
+}
