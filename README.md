@@ -31,9 +31,8 @@ npm run serve:both                # Northgate on :8091 and the partner on :8092 
 To chat, open **AI model settings** on the page and use your own key (Otari, OpenRouter, or any CORS-enabled OpenAI-compatible endpoint, or a local Ollama). Use a low-limit key. There is no server and nothing is stored on our side. The runtime saves your key in this browser only (localStorage on this site's origin) until you press Delete setup. Do not host other sites on the same origin that you do not fully control.
 
 ## Deploy (static, free)
-GitHub Pages serves `site/` (deployed by the workflow in `.github/workflows/pages.yml`). Pages sends permissive CORS, which other sites need. After deploy run `node tools/check_partner.mjs https://jdog21232-tech.github.io/northgate-agentic-web/northgate_detailing` (no `--origin`).
-
-The partner site deploys as a Render static site from `partner/prairie-glass-ceramic/render.yaml` (set Render's Blueprint Path to that file). It has no build step and needs no environment variables. The Northgate network calls only the partner origin listed in `allowed_peers` in `site/agent-manifest.json`.
+Both demo sites deploy from this branch as free Render static sites. In Render, set Blueprint Path to demo/render.yaml. Northgate is published at https://northgate-detailing-demo.onrender.com/ and Prairie at https://prairie-glass-demo.onrender.com/. Each build publishes only the site contents, without tests or render.yaml. Both send permissive CORS, which other sites need. No environment variables are needed.
+After deploy run node tools/check_partner.mjs https://northgate-detailing-demo.onrender.com/northgate_detailing (no --origin). The Northgate network calls only the partner origin listed in allowed_peers in site/agent-manifest.json.
 
 The repo ships with the partner at its local address, `http://127.0.0.1:8092`. Once the partner is hosted, point Northgate at it with one command, which changes every reference, rebuilds, and prints each line it touched (add `--dry-run` to preview):
 ```bash

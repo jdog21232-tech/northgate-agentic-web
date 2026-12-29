@@ -41,7 +41,7 @@ test("Northgate partner callout sits in the hero and keeps the partner link", as
   const heroEnd = html.indexOf("</section>");
   const callout = html.indexOf('id="partner-disclosure"');
   assert.ok(callout > 0 && callout < heroEnd, "partner callout is in the hero");
-  assert.match(html, /<a href="https:\/\/prairie-glass-ceramic\.onrender\.com\/">Prairie Glass &amp; Ceramic<\/a>/);
+  assert.match(html, /<a href="https:\/\/prairie-glass-demo\.onrender\.com\/">Prairie Glass &amp; Ceramic<\/a>/);
   assert.equal(html.split('id="partner-disclosure"').length - 1, 1);
 });
 

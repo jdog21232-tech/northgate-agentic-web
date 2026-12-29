@@ -23,7 +23,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://prairie-glass-ceramic.onrender.com"
+    "https://prairie-glass-demo.onrender.com"
   ],
   "peer_policy": {
     "mode": "closed",

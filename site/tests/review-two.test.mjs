@@ -18,7 +18,7 @@ test("Northgate and Prairie link to each other as partners", async () => {
   assert.match(n, /Your name, booking and key are never sent to the partner/);
 
   const link = new MiniDocument(prairie, "http://localhost/").getElementById("detailing-partner").querySelector("a");
-  assert.equal(link.getAttribute("href"), "https://jdog21232-tech.github.io/northgate-agentic-web/");
+  assert.equal(link.getAttribute("href"), "https://northgate-detailing-demo.onrender.com/");
   assert.match(hero(prairie), /our detailing partner/i);
 
   for (const p of ["site/styles.css", "partner/prairie-glass-ceramic/styles.css"]) {

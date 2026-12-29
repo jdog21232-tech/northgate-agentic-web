@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { GENERATED, LOCAL_URL, TARGETS, normalizePartnerUrl } from "../set-partner-url.mjs";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
-const LIVE_URL = "https://prairie-glass-ceramic.onrender.com";
+const LIVE_URL = "https://prairie-glass-demo.onrender.com";
 const LOCAL_HOST = "127.0.0.1:8092";
 // Only what the build and the test suites read; never internal/ or anything git ignores.
 const COPIED = ["package.json", "README.md", "CREDITS.md", "DESIGN.md", "site", "partner", "kit", "tools", "templates", "scripts"];
@@ -49,8 +49,8 @@ before(() => {
 after(() => { rmSync(copy, { recursive: true, force: true }); });
 
 test("normalizePartnerUrl returns a bare origin and derives it from what was typed", () => {
-  assert.equal(normalizePartnerUrl("https://prairie-glass-ceramic.onrender.com"), LIVE_URL);
-  assert.equal(normalizePartnerUrl("  https://Prairie-Glass-Ceramic.onrender.com/// "), LIVE_URL, "trailing slashes, spaces and capitals are removed");
+  assert.equal(normalizePartnerUrl("https://prairie-glass-demo.onrender.com"), LIVE_URL);
+  assert.equal(normalizePartnerUrl("  https://Prairie-Glass-Demo.onrender.com/// "), LIVE_URL, "trailing slashes, spaces and capitals are removed");
   assert.equal(normalizePartnerUrl("https://partner.example:443/"), "https://partner.example", "the default port is dropped");
   assert.equal(normalizePartnerUrl("http://127.0.0.1:8092/"), LOCAL_URL);
   assert.equal(normalizePartnerUrl("http://localhost:8092"), "http://localhost:8092");
@@ -58,7 +58,7 @@ test("normalizePartnerUrl returns a bare origin and derives it from what was typ
 });
 
 test("normalizePartnerUrl refuses anything that is not a safe http(s) origin", () => {
-  const bad = [undefined, "", "not a url", "prairie-glass-ceramic.onrender.com", "ftp://partner.example", "http://partner.example",
+  const bad = [undefined, "", "not a url", "prairie-glass-demo.onrender.com", "ftp://partner.example", "http://partner.example",
     "https://partner.example/prairie_glass", "https://partner.example/?a=1", "https://partner.example/#x", "https://user:pw@partner.example"];
   for (const input of bad) assert.throws(() => normalizePartnerUrl(input), Error, `rejects ${input}`);
 });

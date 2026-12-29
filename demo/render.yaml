@@ -1,0 +1,30 @@
+# Free Render static hosting for the Northgate and Prairie demo.
+# In Render, set Blueprint Path to demo/render.yaml.
+# Do not add X-Frame-Options or frame-ancestors: the action bridge must remain framable.
+services:
+  - type: web
+    name: northgate-detailing-demo
+    runtime: static
+    branch: demo/northgate-2026-12-29
+    buildCommand: "rm -rf _site/northgate && mkdir -p _site/northgate && tar -C site --exclude=./tests --exclude=render.yaml -cf - . | tar -C _site/northgate -xf -"
+    staticPublishPath: _site/northgate
+    headers:
+      - path: /*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"
+  - type: web
+    name: prairie-glass-demo
+    runtime: static
+    branch: demo/northgate-2026-12-29
+    buildCommand: "rm -rf _site/prairie && mkdir -p _site/prairie && tar -C partner/prairie-glass-ceramic --exclude=./tests --exclude=render.yaml -cf - . | tar -C _site/prairie -xf -"
+    staticPublishPath: _site/prairie
+    headers:
+      - path: /*
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /runtime/sandbox-worker.js
+        name: Content-Security-Policy
+        value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"

@@ -139,6 +139,6 @@ test("peer policy stays closed with exact-origin allowlist, empty imports, link_
   for (const origin of manifest.allowed_peers) {
     assert.equal(new URL(origin).origin, origin, `allowed_peers entry ${origin} is an exact origin`);
   }
-  assert.equal(net.link_labels["https://prairie-glass-ceramic.onrender.com/prairie_glass"], "Prairie Glass & Ceramic");
+  assert.equal(net.link_labels["https://prairie-glass-demo.onrender.com/prairie_glass"], "Prairie Glass & Ceramic");
   assert.ok(net.commondefs.replacement_strings.partner_rules.includes("Never put names, emails, phone numbers or booking codes in a request."));
 });
