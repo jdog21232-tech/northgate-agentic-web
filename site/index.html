@@ -28,9 +28,9 @@
   <h1>We come to your driveway.<br><span>Your browser runs the front desk.</span></h1>
   <p class="lead">Northgate Mobile Detailing is a made-up small business. Its website publishes an <strong>agent network as a JSON file</strong> and runs it in your browser with your own AI key, so the owner pays for no model calls.</p>
   <p class="cta"><a class="btn" href="#assistant">Ask the assistant</a> <a class="btn ghost" href="#services">See services</a></p>
-  <div id="partner-disclosure" class="hero-partner">
-    <p><strong>Glass or ceramic work?</strong> Ask the assistant to check partner prices.</p>
-    <p><a href="https://prairie-glass-ceramic.onrender.com/">Prairie Glass &amp; Ceramic</a></p>
+  <div id="partner-disclosure" class="hero-partner" role="group" aria-label="Glass and ceramic partner">
+    <p class="partner-title"><strong>Glass or ceramic work?</strong> Ask the assistant to check partner prices.</p>
+    <p class="partner-link"><a href="https://prairie-glass-ceramic.onrender.com/">Prairie Glass &amp; Ceramic</a></p>
     <p id="partner-privacy">With your permission, your browser reads only the partner's public prices. Declining sends nothing. Your name, booking and key are never sent to the partner.</p>
   </div>
 </section>
@@ -111,7 +111,7 @@
       <span class="replay-pill">Scripted replay</span>
     </div>
     <ul class="guided-points">
-      <li>A <strong>scripted</strong> walkthrough of the four sample questions.</li>
+      <li>A <strong>scripted</strong> walkthrough of four sample questions, shown in the assistant chat below.</li>
       <li>Runs this page's <strong>real actions</strong> and opens the <strong>real confirmation dialog</strong>.</li>
       <li><strong>Not a live model answer.</strong> No key, no server, no paid service.</li>
     </ul>
@@ -122,18 +122,22 @@
       <li id="guided-step-4" data-state="todo">4. Honest refusal</li>
     </ol>
     <div class="guided-controls">
-      <button id="guided-watch" class="btn" type="button">Watch a guided run - no key needed</button>
-      <button id="guided-next" class="btn ghost" type="button">Next step</button>
-      <button id="guided-reset" class="btn ghost" type="button">Reset</button>
+      <button id="guided-watch" class="btn" type="button" aria-controls="agent-app">Watch a guided run - no key needed</button>
+      <button id="guided-next" class="btn ghost" type="button" aria-controls="agent-app">Next step</button>
+      <button id="guided-reset" class="btn ghost" aria-controls="agent-app" type="button">Reset</button>
     </div>
-    <p id="guided-progress" class="guided-progress">Next: step 1 of 4</p>
-    <div id="guided-log" class="guided-log" role="log" aria-live="polite" aria-label="Guided demo transcript"></div>
+    <p id="guided-progress" class="guided-progress" role="status">Next: step 1 of 4</p>
+    <div id="guided-log" class="guided-log" role="log" aria-live="polite" aria-label="Scripted demo messages"></div>
   </section>
   <div id="agent-app" class="assistant-combo">
     <div data-ns-slot="header"></div>
     <div class="assistant-panels">
       <div data-ns-slot="agents"></div>
       <div data-ns-slot="chat"></div>
+    </div>
+    <div id="guided-chat-controls" class="guided-chat-controls" role="group" aria-label="Scripted demo controls" hidden>
+      <button id="guided-chat-next" class="btn" type="button">Next demo step</button>
+      <button id="guided-chat-reset" class="btn ghost" type="button">Reset demo</button>
     </div>
     <div class="assistant-footer">
       <details class="assistant-settings">

@@ -10,6 +10,7 @@ const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
 globalThis.document = StubDocument.fromHtml(await read("index.html"), "http://localhost:8080/");
+globalThis.document.knownIds.add("ns-msgs");
 globalThis.Option = StubOption;
 const { App } = await import("../script.js");
 const { GuidedDemo } = await import("../guided-demo.js");
@@ -20,13 +21,14 @@ App.TODAY = () => new Date(2027, 0, 15);
 const doc = globalThis.document;
 
 function freshPage() {
+  doc.getElementById("ns-msgs").replaceChildren();
   App.page = new App(doc);
   App.page.selected = []; App.page.size = "medium"; App.page.version = 0; App.page.request = null; App.page.counter = 0;
   App.page.render();
   return App.page;
 }
 function logText() {
-  return doc.getElementById("guided-log").children.map((line) => line.children.map((c) => c.textContent).join("")).join("\n");
+  return doc.getElementById("ns-msgs").children.map((line) => line.children.map((c) => c.textContent).join("")).join("\n");
 }
 function answerOpenDialog(label) {
   const dialog = doc.body.children.at(-1);
@@ -56,7 +58,7 @@ test("step 1 reads the real page state and reports the Interior deep clean for a
   await demo.next();
   const text = logText();
   assert.match(text, /Step 1 of 4/);
-  assert.match(text, /Interior deep clean: Vacuum, steam clean seats and mats/);
+  assert.match(text, /interior deep clean includes: vacuum, steam clean seats and mats/);
   assert.match(text, /\$115/);
   assert.equal(demo.step, 1);
   assert.equal(doc.getElementById("guided-step-1").getAttribute("data-state"), "done");
@@ -88,7 +90,7 @@ test("step 3 opens the real confirmation dialog; confirming records NG-0001, dec
   assert.equal(page.request.name, "Sam");
   assert.equal(page.request.time, "10:00");
   assert.equal(page.request.date, "2027-01-16");
-  assert.match(logText(), /recorded request NG-0001/);
+  assert.match(logText(), /recorded your demo booking request.*NG-0001/);
   assert.match(doc.getElementById("request-result").className, /status-ok/);
 
   const page2 = freshPage();
@@ -118,8 +120,8 @@ test("step 4 reads notSupported and refuses deposits and coupons; watch runs all
   assert.equal(App.page.request?.code, "NG-0001", "confirming in the dialog records the request");
   const text = logText();
   assert.match(text, /Step 4 of 4/);
-  assert.match(text, /payment or deposits/);
-  assert.match(text, /coupons/);
+  assert.match(text, /can't take deposits/);
+  assert.match(text, /coupon/);
   assert.equal(doc.getElementById("guided-next").disabled, true);
   assert.equal(doc.getElementById("guided-progress").textContent, "All 4 steps done");
 });
@@ -133,7 +135,8 @@ test("Reset returns to step 1, clears the transcript and clears the selection", 
   assert.equal(demo.step, 0);
   assert.deepEqual(page.selected, []);
   assert.equal(page.size, "medium");
-  assert.match(logText(), /Reset/);
+  assert.match(doc.getElementById("guided-progress").textContent, /Reset/);
+  assert.equal(logText(), "");
   assert.equal(doc.getElementById("guided-step-1").getAttribute("data-state"), "current");
 });
 
@@ -201,4 +204,34 @@ test("guided demo and badge styles keep 44px targets and avoid off-brand colours
   assert.match(css, /\.guided-controls \.btn\{min-height:44px\}/);
   assert.match(css, /\.clear-selection\{min-height:44px/);
   assert.ok(!/#2563eb|magenta|fuchsia/i.test(css));
+});
+
+test("guided demo plays labeled visitor questions and assistant replies in the assistant chat", async () => {
+  freshPage();
+  const chat = doc.getElementById("ns-msgs");
+  chat.replaceChildren();
+  doc.getElementById("guided-log").replaceChildren();
+  const real = doc.createElement("div");
+  real.className = "ns-msg user";
+  real.textContent = "My own earlier message";
+  chat.append(real);
+  const demo = new GuidedDemo(doc, { delay: 0, review: async () => false });
+  await demo.next(); await demo.next(); await demo.next(); await demo.next();
+  assert.equal(doc.getElementById("guided-log").children.length, 0);
+  assert.equal(chat.children[0], real);
+  const messages = chat.children.slice(1);
+  assert.deepEqual(messages.map((m) => m.className.split(" ")[1]), [
+    "user", "bot", "user", "bot", "user", "bot", "bot", "user", "bot",
+  ]);
+  const text = (m) => m.children.map((c) => c.textContent).join(" ");
+  messages.forEach((m) => {
+    assert.equal(m.getAttribute("data-guided-demo"), "true");
+    assert.match(text(m), /Scripted demo/);
+  });
+  assert.deepEqual(messages.filter((m) => m.className.split(" ")[1] === "user").map((m) => m.children[1].textContent), GuidedDemo.STEPS.map((s) => s.query));
+  assert.doesNotMatch(messages.map(text).join(" "), /notSupported|getState|setSelection|express_wash|wax_seal/);
+  assert.equal(chat.getAttribute("aria-live"), "polite");
+  demo.reset();
+  assert.deepEqual(chat.children, [real]);
+  chat.replaceChildren();
 });

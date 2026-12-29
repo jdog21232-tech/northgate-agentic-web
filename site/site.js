@@ -63,6 +63,7 @@ export class AssistantMount {
         AssistantMount.greet();
       }
       attachChatPersistence(booted.engine);
+      document.dispatchEvent(new Event("assistant-ready"));
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.

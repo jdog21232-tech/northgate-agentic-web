@@ -21,6 +21,9 @@ export class GuidedDemo {
     this.watching = false;
     this.waitingForDialog = false;
     this.timer = null;
+    this.demoMessages = [];
+    this.asked = new Set();
+    this.runId = 0;
     // The same confirmation dialog helper the assistant uses (AssistantMount.review calls it
     // for request_booking), without moving focus into the chat afterwards.
     this.review = options.review || ((item) => GuidedDemo.openRealDialog(item));
@@ -36,21 +39,74 @@ export class GuidedDemo {
 
   el(id) { return this.doc.getElementById(id); }
 
-  log(stepNo, text, kind = "") {
-    const log = this.el("guided-log");
-    if (!log) return;
-    const line = this.doc.createElement("p");
-    line.className = "guided-line" + (kind ? " " + kind : "");
+  message(role, stepNo, text, kind = "") {
+    const chat = this.el("ns-msgs");
+    const target = chat || this.el("guided-log");
+    if (!target) return;
+    // Keep any demo messages created before the assistant finished loading in order.
+    if (chat) this.moveToChat();
+    if (chat && !chat.getAttribute("aria-live")) {
+      chat.setAttribute("aria-live", "polite");
+      chat.setAttribute("aria-relevant", "additions text");
+    }
+    const line = this.doc.createElement("div");
+    line.className = "ns-msg " + role + " guided-chat" + (kind ? " " + kind : "");
+    line.setAttribute("data-guided-demo", "true");
     const tag = this.doc.createElement("b");
-    tag.textContent = stepNo ? `Step ${stepNo} of 4: ` : "";
-    line.append(tag);
+    tag.className = "guided-chat-label";
+    tag.textContent = role === "user"
+      ? "Visitor · Scripted demo"
+      : "Assistant · Scripted demo · Step " + stepNo + " of 4";
     const body = this.doc.createElement("span");
     body.textContent = text;
+    line.append(tag);
     line.append(body);
-    log.append(line);
+    target.append(line);
+    this.demoMessages.push({ line, target });
+    target.scrollTop = target.scrollHeight;
+  }
+
+  moveToChat() {
+    const chat = this.el("ns-msgs");
+    const fallback = this.el("guided-log");
+    if (!chat || !fallback) return;
+    for (const item of this.demoMessages) {
+      if (item.target !== fallback) continue;
+      this.detach(item);
+      chat.append(item.line);
+      item.target = chat;
+    }
+    if (this.demoMessages.length) chat.scrollTop = chat.scrollHeight;
+  }
+
+  detach(item) {
+    const parent = item.target;
+    if (!parent) return;
+    const index = Array.from(parent.children || []).indexOf(item.line);
+    if (index >= 0) {
+      if (typeof parent.removeChild === "function") parent.removeChild(item.line);
+      else {
+        parent.children.splice(index, 1);
+      }
+    }
+  }
+
+  log(stepNo, text, kind = "") {
+    if (stepNo && !this.asked.has(stepNo)) {
+      this.asked.add(stepNo);
+      this.message("user", stepNo, GuidedDemo.STEPS[stepNo - 1].query);
+    }
+    this.message("bot", stepNo, text, kind);
   }
 
   paintSteps() {
+    const chatControls = this.el("guided-chat-controls");
+    if (chatControls) {
+      const active = Boolean(this.busy || this.step > 0 || (this.demoMessages && this.demoMessages.length));
+      chatControls.hidden = !active;
+      const chatNext = this.el("guided-chat-next");
+      if (chatNext) chatNext.disabled = this.busy || this.step >= GuidedDemo.STEPS.length;
+    }
     for (let i = 1; i <= GuidedDemo.STEPS.length; i += 1) {
       const item = this.el(`guided-step-${i}`);
       if (!item) continue;
@@ -81,14 +137,15 @@ export class GuidedDemo {
   step1() {
     const state = App.page.getState();
     const svc = state.catalog.find((s) => s.id === "interior_clean");
-    this.log(1, `"${GuidedDemo.STEPS[0].query}" Read the page with getState(). ${svc.name}: ${svc.includes}. ${state.vehicleSizes.medium}: $${svc.prices.medium}.`);
+    const includes = svc.includes.charAt(0).toLowerCase() + svc.includes.slice(1);
+    this.log(1, `Our ${svc.name.toLowerCase()} includes: ${includes}. For a medium SUV, it costs $${svc.prices.medium}.`);
   }
 
   step2() {
     const state = App.page.setSelection(["express_wash", "wax_seal"], "small");
     const est = state.selection.estimate;
-    const names = est.lines.map((l) => `${l.name} $${l.price}`).join(", ");
-    this.log(2, `"${GuidedDemo.STEPS[1].query}" Called setSelection(["express_wash", "wax_seal"], "small"). The page now shows ${names} for a ${state.vehicleSizes.small.toLowerCase()}. Estimate $${est.total.toFixed(2)}.`);
+    const names = est.lines.map((l) => `${l.name} ($${l.price})`).join(" and ");
+    this.log(2, `I've selected ${names} for your small hatchback. Your estimated total is $${est.total.toFixed(2)}.`);
   }
 
   /** Opens the real confirmation dialog and waits for the judge. Returns a promise. */
@@ -99,28 +156,33 @@ export class GuidedDemo {
     const args = { customerName: "Sam", date, time: "10:00", expectedVersion: page.version };
     const origin = new URL(this.doc.URL).origin;
     this.waitingForDialog = true;
-    this.log(3, `"${GuidedDemo.STEPS[2].query}" Opening the real confirmation dialog for ${date} at 10:00 under the name Sam. Choose "Send the request" or "Don't send".`);
+    const [year, month, day] = date.split("-").map(Number);
+    const friendlyDate = new Date(year, month - 1, day).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    const run = this.runId;
+    this.log(3, `I can request a booking for Sam on ${friendlyDate} at 10:00 AM. Please choose "Send the request" or "Don't send" in the confirmation window.`);
+    const attempt = this.runId;
     let confirmed = false;
     try {
       confirmed = await this.review({ action: "request_booking", origin, effect: "irreversible", arguments: args });
     } catch (error) {
+      if (attempt !== this.runId) return;
       this.waitingForDialog = false;
-      this.log(3, `The site did not open the dialog: ${error.message}`, "guided-refusal");
+      this.log(3, `Sorry, I couldn't open the booking confirmation. ${error.message}`, "guided-refusal");
       return;
     }
     this.waitingForDialog = false;
+    if (run !== this.runId) return;
     if (!confirmed) {
-      this.log(3, "You chose not to send. Nothing changed on the page.", "guided-refusal");
+      this.log(3, "No problem. I didn't send the booking request. Nothing changed on the page.", "guided-refusal");
       return;
     }
     const result = page.requestBooking(args);
-    if (result.ok) this.log(3, `You confirmed. The page recorded request ${result.receipt.code} for ${result.receipt.date} at ${result.receipt.time}: ${result.receipt.status}.`, "guided-ok");
-    else this.log(3, `The site refused: ${result.reason}`, "guided-refusal");
+    if (result.ok) this.log(3, `Thanks for confirming. I've recorded your demo booking request for Sam on ${friendlyDate} at 10:00 AM. Your confirmation code is ${result.receipt.code}.`, "guided-ok");
+    else this.log(3, `Sorry, I couldn't record that booking. ${result.reason}`, "guided-refusal");
   }
 
   step4() {
-    const list = App.page.getState().notSupported;
-    this.log(4, `"${GuidedDemo.STEPS[3].query}" Read notSupported from the page: ${list.join("; ")}. This site cannot take deposits or apply coupon codes. You can still pick services and send a booking request.`, "guided-refusal");
+    this.log(4, "Sorry, we can't take deposits or apply coupon codes here. We also don't offer recurring plans, fleet quotes, or online rescheduling or cancelling. You can still choose your services and send a booking request.", "guided-refusal");
   }
 
   async runStep(n) {
@@ -134,7 +196,21 @@ export class GuidedDemo {
     if (this.busy || this.step >= GuidedDemo.STEPS.length) return this.step;
     this.busy = true; this.paintSteps();
     const n = this.step + 1;
-    try { await this.runStep(n); } finally { this.step = n; this.busy = false; this.paintSteps(); }
+    const run = this.runId;
+    try {
+      await this.runStep(n);
+      const chat = this.el("ns-msgs");
+      if (chat && !this.revealed && typeof window !== "undefined" && typeof chat.getBoundingClientRect === "function") {
+        this.revealed = true;
+        const rect = chat.getBoundingClientRect();
+        if (rect.top > window.innerHeight - 120 || rect.bottom < 0) {
+          chat.scrollIntoView?.({ block: "center", behavior: "auto" });
+        }
+      }
+    } finally {
+      if (run === this.runId) { this.step = n; this.busy = false; }
+      this.paintSteps();
+    }
     return this.step;
   }
 
@@ -151,21 +227,42 @@ export class GuidedDemo {
     } finally { this.watching = false; this.timer = null; this.paintSteps(); }
   }
 
+  clearDemoMessages() {
+    for (const item of this.demoMessages) this.detach(item);
+    this.demoMessages = [];
+    this.asked.clear();
+  }
+
   reset() {
+    this.revealed = false;
+    this.runId += 1;
+    this.busy = false;
+    this.waitingForDialog = false;
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
     this.watching = false;
     this.step = 0;
+    this.clearDemoMessages();
     const log = this.el("guided-log");
     if (log) log.replaceChildren();
     App.page.setSelection([], "medium");
     this.paintSteps();
-    this.log(0, "Reset. The guided demo is back at step 1 and the selection is cleared. Any recorded demo request stays on the page.");
+    const progress = this.el("guided-progress");
+    if (progress) progress.textContent = "Reset. Next: step 1 of 4. Any recorded demo booking stays on the page.";
+    const chat = this.el("ns-msgs");
+    if (chat) chat.scrollTop = chat.scrollHeight;
   }
 
   bind() {
+    this.doc.addEventListener?.("assistant-ready", () => this.moveToChat());
     this.el("guided-watch")?.addEventListener("click", () => { this.watch(); });
     this.el("guided-next")?.addEventListener("click", () => { this.watching = false; this.next(); });
     this.el("guided-reset")?.addEventListener("click", () => { this.reset(); });
+    this.el("guided-chat-next")?.addEventListener("click", () => { this.watching = false; this.next(); });
+    this.el("guided-chat-reset")?.addEventListener("click", () => {
+      this.reset();
+      const mainReset = this.el("guided-reset");
+      if (mainReset) mainReset.focus();
+    });
     this.paintSteps();
   }
 }

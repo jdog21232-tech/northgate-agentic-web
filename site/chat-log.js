@@ -61,6 +61,7 @@ function snapshot(msgs, engine) {
   const messages = [];
   for (const el of msgs.children) {
     if (el.classList?.contains("ns-turn-status")) continue;
+    if (el.getAttribute?.("data-guided-demo") === "true") continue;
     const cls = el.classList?.contains("user") ? "user" : "bot";
     const text = scrubSecrets(el.textContent || "", key).trim();
     if (!text) continue;
@@ -77,6 +78,7 @@ function snapshot(msgs, engine) {
 }
 
 function restoreMessages(msgs, saved) {
+  const demo = [...msgs.children].filter((el) => el.getAttribute?.("data-guided-demo") === "true");
   msgs.replaceChildren();
   for (const item of saved.messages) {
     const el = document.createElement("div");
@@ -84,6 +86,7 @@ function restoreMessages(msgs, saved) {
     el.textContent = String(item.text ?? "");
     msgs.appendChild(el);
   }
+  for (const el of demo) msgs.appendChild(el);
   msgs.scrollTop = msgs.scrollHeight;
 }
 
