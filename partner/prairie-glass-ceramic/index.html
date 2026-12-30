@@ -13,6 +13,7 @@
 <script type="module" src="script.js"></script>
 <script type="module" src="site.js"></script>
 <script type="module" src="gallery.js"></script>
+<script type="module" src="guided-demo.js"></script>
 </head>
 <body>
 <header class="top">
@@ -132,11 +133,38 @@
     <li><strong>Your key is saved only in this browser.</strong> Remove it with <strong>Delete setup</strong> in AI model settings.</li>
   </ul>
   <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <section id="guided-demo" class="guided-demo" aria-labelledby="guided-demo-title">
+    <div class="guided-head">
+      <h3 id="guided-demo-title">Guided demo (scripted, no key needed)</h3>
+      <span class="replay-pill">Scripted replay</span>
+    </div>
+    <ul class="guided-points">
+      <li>A <strong>scripted</strong> walkthrough of two sample questions, shown in the assistant chat below.</li>
+      <li>The first step reads this page's <strong>published prices</strong>.</li>
+      <li>The partner-price step shows a <strong>scripted permission prompt</strong> and then declines. Nothing is sent to Northgate Mobile Detailing.</li>
+      <li><strong>Not a live model answer.</strong> No key, no server, no paid service.</li>
+    </ul>
+    <ol class="guided-steps" aria-label="Guided demo steps">
+      <li id="guided-step-1" data-state="current" aria-current="step">1. Published prices</li>
+      <li id="guided-step-2" data-state="todo">2. Partner price permission</li>
+    </ol>
+    <div class="guided-controls">
+      <button id="guided-watch" class="btn" type="button" aria-controls="agent-app">Start a guided run - no key needed</button>
+      <button id="guided-next" class="btn ghost" type="button" aria-controls="agent-app">Next step</button>
+      <button id="guided-reset" class="btn ghost" aria-controls="agent-app" type="button">Reset</button>
+    </div>
+    <p id="guided-progress" class="guided-progress" role="status">Next: step 1 of 2</p>
+    <div id="guided-log" class="guided-log" role="log" aria-live="polite" aria-label="Scripted demo messages"></div>
+  </section>
   <div id="agent-app" class="assistant-combo">
     <div data-ns-slot="header"></div>
     <div class="assistant-panels">
       <div data-ns-slot="agents"></div>
       <div data-ns-slot="chat"></div>
+    </div>
+    <div id="guided-chat-controls" class="guided-chat-controls" role="group" aria-label="Scripted demo controls" hidden>
+      <button id="guided-chat-next" class="btn" type="button">Next demo step</button>
+      <button id="guided-chat-reset" class="btn ghost" type="button">Reset demo</button>
     </div>
     <div class="assistant-footer">
       <details class="assistant-settings">

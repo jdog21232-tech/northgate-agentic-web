@@ -13,9 +13,9 @@ site/northgate_detailing.hocon -> .network.json         agent network (source an
 site/agent-manifest.json links.json .well-known/        publication metadata (built files must not be hand-edited)
 site/bridge/                                            what other agent sites may call (public read only)
 site/runtime/                                           upstream browser runtime, unchanged
-site/guided-demo.js                                     scripted guided demo of the four sample questions (no model, no key)
-site/tests/                                             43 offline tests, scripted model, no keys
-partner/prairie-glass-ceramic/                          companion site on a second origin: own network, bridge, runtime copy, render.yaml (4 tests)
+site/guided-demo.js                                     scripted guided demo of the five sample questions (no model, no key)
+site/tests/                                             44 offline tests, scripted model, no keys
+partner/prairie-glass-ceramic/                          companion site on a second origin: own network, bridge, runtime copy, scripted demo, render.yaml (11 tests)
 tools/ templates/                                       upstream build and serve scripts (check_partner imports point at site/runtime); serve_two_sites.mjs is ours
 kit/front-desk-kit/                                     our reusable 3-file pattern for any small-business site (8 tests)
 scripts/set-partner-url.mjs                             one command to point Northgate at the partner's address (9 tests)
@@ -24,7 +24,7 @@ scripts/set-partner-url.mjs                             one command to point Nor
 Needs Node 22 or newer. There are no dependencies, so there is nothing to install.
 ```bash
 npm run build && npm run check   # rebuild and verify the published files of both sites
-npm test                          # 68 offline tests: 43 site, 8 kit, 6 partner, 11 script
+npm test                          # 94 offline tests: 44 site, 8 kit, 11 partner, 11 script
 npm run serve                     # Northgate only: http://127.0.0.1:8091
 npm run serve:both                # Northgate on :8091 and the partner on :8092 (two origins)
 ```
