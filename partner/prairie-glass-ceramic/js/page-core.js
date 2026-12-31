@@ -23,6 +23,7 @@ export class FrontDesk {
       serviceArea: SiteData.AREA,
       bundleDiscount: `${SiteData.BUNDLE_DISCOUNT.percent}% off when you pick ${SiteData.BUNDLE_DISCOUNT.minServices} or more services`,
       notSupported: SiteData.NOT_SUPPORTED,
+      partnerSite: SiteData.PARTNER,
       selection: { size: this.size, services: [...this.selected], estimate: est },
       version: this.version, latestRequest: this.request,
     };
