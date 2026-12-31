@@ -21,11 +21,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://northgate-detailing-demo.onrender.com"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Public read-only bridge for partner callers; no outbound peer calls."
+    "note": "Local agents, page-local actions, and the allowlisted Northgate Mobile Detailing partner origin only."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

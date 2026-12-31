@@ -2,7 +2,7 @@
 
 Entry for the **Open Agentic Web Challenge** (Cognizant AI Lab, MIT NANDA, Mozilla, AWS). A fictional small-business site whose assistant is a **data-only agent network** (`site/northgate_detailing.network.json`) run by the **browser runtime** (`site/runtime/`) on the **visitor's own LLM key**. The owner pays for no model calls. Apache-2.0.
 
-What it does: answers from the page's real data (services, prices by vehicle size, hours), fills the visitor's estimate on the page, and sends a booking request after a confirmation dialog the visitor must accept. Other agent sites can load the network and read the public service list through `bridge/`. A second fictional site, Prairie Glass & Ceramic (`partner/prairie-glass-ceramic/`), runs on its own origin; the Northgate assistant can read its public prices after the visitor agrees. The page also has a scripted guided demo that needs no key. The assistant chat log stays in this tab's sessionStorage across reloads, and New chat clears it. API keys are not written into that log.
+What it does: answers from the page's real data (services, prices by vehicle size, hours), fills the visitor's estimate on the page, and sends a booking request after a confirmation dialog the visitor must accept. Other agent sites can load the network and read the public service list through `bridge/`. A second fictional site, Prairie Glass & Ceramic (`partner/prairie-glass-ceramic/`), runs on its own origin; each assistant can read the other site's public prices after the visitor agrees. The page also has a scripted guided demo that needs no key. The assistant chat log stays in this tab's sessionStorage across reloads, and New chat clears it. API keys are not written into that log.
 
 ## Layout
 ```
@@ -15,7 +15,7 @@ site/bridge/                                            what other agent sites m
 site/runtime/                                           upstream browser runtime, unchanged
 site/guided-demo.js                                     scripted guided demo of the five sample questions (no model, no key)
 site/tests/                                             44 offline tests, scripted model, no keys
-partner/prairie-glass-ceramic/                          companion site on a second origin: own network, bridge, runtime copy, scripted demo, render.yaml (11 tests)
+partner/prairie-glass-ceramic/                          companion site on a second origin: own network, bridge, runtime copy, scripted demo, render.yaml (22 tests)
 tools/ templates/                                       upstream build and serve scripts (check_partner imports point at site/runtime); serve_two_sites.mjs is ours
 kit/front-desk-kit/                                     our reusable 3-file pattern for any small-business site (8 tests)
 scripts/set-partner-url.mjs                             one command to point Northgate at the partner's address (9 tests)
@@ -24,7 +24,7 @@ scripts/set-partner-url.mjs                             one command to point Nor
 Needs Node 22 or newer. There are no dependencies, so there is nothing to install.
 ```bash
 npm run build && npm run check   # rebuild and verify the published files of both sites
-npm test                          # 94 offline tests: 44 site, 8 kit, 11 partner, 11 script
+npm test                          # 105 offline tests: 44 site, 8 kit, 22 partner, 11 script
 npm run serve                     # Northgate only: http://127.0.0.1:8091
 npm run serve:both                # Northgate on :8091 and the partner on :8092 (two origins)
 ```

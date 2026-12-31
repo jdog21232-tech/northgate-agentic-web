@@ -16,6 +16,7 @@ export class SiteData {
   static HOURS = { open: 8, close: 17, days: [1, 2, 3, 4, 5, 6], label: "Monday to Saturday, 8:00 am to 5:00 pm. Closed Sunday." };
   static AREA = "Northgate metro area (fictional demo town), in-bay or covered driveway.";
   static BUNDLE_DISCOUNT = { minServices: 2, percent: 10 };
+  static PARTNER = { name: "Northgate Mobile Detailing", services: "express wash, interior clean, wax, pet hair removal and headlight restoration", url: "https://northgate-detailing-demo.onrender.com/" };
   static NOT_SUPPORTED = ["payment or deposits", "insurance billing", "coupons", "windshield replacement glass ordering", "fleet quotes"];
 
   static ids() { return SiteData.CATALOG.map((s) => s.id); }

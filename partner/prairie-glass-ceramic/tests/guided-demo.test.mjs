@@ -121,11 +121,11 @@ test("Prairie demo styles keep 44px targets and the partner manifest stays close
   assert.match(css, /\.guided-controls \.btn\{min-height:44px\}/);
   assert.match(css, /\.guided-chat-controls \.btn\{min-height:44px/);
   const manifest = JSON.parse(await read("agent-manifest.json"));
-  assert.deepEqual(manifest.allowed_peers, []);
+  assert.deepEqual(manifest.allowed_peers, ["https://northgate-detailing-demo.onrender.com"]);
   assert.equal(manifest.peer_policy.mode, "closed");
   const hocon = await read("prairie_glass.hocon");
   assert.match(hocon, /Only answer questions about Prairie Glass & Ceramic/);
-  assert.doesNotMatch(hocon, /Northgate Mobile Detailing/);
+  assert.match(hocon, /Northgate Mobile Detailing's detailing services through the approved partner connection/);
 });
 
 test("Prairie demo messages are excluded from the saved chat log", async () => {
